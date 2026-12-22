@@ -303,7 +303,7 @@ function risiOblacke(c) {
   for (const p of G.pogovori) { const l = p.v[p.i], q = G.vsi[l.kdo ? p.b : p.a]; q.govori = true; kan.push([q, l.t, p.a === izbran || p.b === izbran ? -1e6 : 0, p.ai]); }
   if (G.zbor && G.zbor.govorec != null && G.zbor.faza === 1) kan.push([G.vsi[G.zbor.govorec], G.zbor.rece, -2e6]);
   const cx = vw / 2, cy = vidna() / 2, v = kan.map(([q, t, w, ai]) => ({ q, t, ai, x: vX(q.x), y: vY(q.y - 46), w })).filter(o => o.x > -10 && o.x < vw + 10 && o.y > 20 && o.y < vidna() + 40); for (const o of v) o.w += Math.hypot(o.x - cx, (o.y - cy) * 1.3); v.sort((a, b) => a.w - b.w);
-  const naj = vw < 640 ? 3 : 6, zg = zgoraj + 6; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; let st = 0;
+  const naj = prehitro ? 0 : vw < 640 ? 3 : 6, zg = zgoraj + 6; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; let st = 0;
   for (const o of v) {
     let ris = false;
     if (st < naj && kam.z > .42) {
@@ -320,5 +320,5 @@ function risiOblacke(c) {
   }
   if (izbran != null && !G.vsi[izbran].odsel) { const p = G.vsi[izbran], x = vX(p.x), y = vY(p.y); if (!p.govori) { c.font = `700 14px ${TELO}`; const w = c.measureText(p.ime).width + 16; const yy = p.notri ? y - 60 : y - 48 * kam.z - 22; c.fillStyle = '#0d4245'; c.beginPath(); c.roundRect(x - w / 2, yy, w, 21, 6); c.fill(); c.fillStyle = '#fff'; c.fillText(p.ime, x - w / 2 + 8, yy + 15); } }
 }
-let zgoraj = 84;
+let zgoraj = 84, prehitro = false; // pri 32× so oblački prehitri za branje, ostanejo le pikice
 function korakZivali(dt) { for (const k of KRAVE) { k.c -= dt; if (k.c < 0) { k.c = med(6, 30); k.hodi = verj(.4); k.pase = !k.hodi && verj(.7); k.vx = med(-2.4, 2.4); k.vy = med(-1.2, 1.2); if (k.hodi) k.sm = k.vx > 0 ? 1 : -1; } if (k.hodi) { k.x = mej(k.x + k.vx * dt, 2254, 2560); k.y = mej(k.y + k.vy * dt, 1150, 1545); } } }

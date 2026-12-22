@@ -9,7 +9,7 @@ Kavbojsko mesto, v katerem prebivalci govorijo slovensko in živijo po svoje. Sa
 - S prstom ali miško premikaš pogled, z dvema prstoma ali koleščkom približaš.
 - Tapni človeka, da vidiš, kaj misli, kdo je njegova družina in česa se spominja.
 - Skliči zbor, da meščani glasujejo o naslednji gradnji.
-- Čas lahko pospešiš do 8×.
+- Čas lahko pospešiš do 32×.
 - Mesto živi naprej tudi, ko igra ni odprta: ena prava ura je pol dneva v mestu.
 
 Napredek se shrani v tvojem brskalniku.

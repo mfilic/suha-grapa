@@ -46,7 +46,7 @@ const vFiltru = k => filter === 'vsi' || (filter === 'ai' ? k.ai : (k.vr || []).
 window.obPogovoru = p => { const k = { id: p.id, a: p.a, b: p.b, kje: p.kje, tema: p.tema, t: p.t, ai: p.ai, vr: p.vr, l: [] }; kartice.unshift(k); if (kartice.length > 70) kartice.pop(); };
 window.obVrstici = (p, l) => {
   const k = kartice.find(k => k.id === p.id); if (!k) return; k.l.push([l.kdo ? p.b : p.a, l.t]);
-  if (zavihek !== 'pogovori' || izbran != null || izbS != null || !vFiltru(k)) return;
+  if (prehitro || zavihek !== 'pogovori' || izbran != null || izbS != null || !vFiltru(k)) return;
   const d = k.dom && k.dom.isConnected ? k.dom : null; if (d) { d.append(vrst(k.l[k.l.length - 1])); return; }
   if (vs.scrollTop > 140) { cakajo++; const n = $('novi'); if (n) { n.hidden = false; n.textContent = 'Novi pogovori: ' + cakajo; } return; }
   const s = $('seznam'); if (s) { const o = s.querySelector('.opomba'); if (o) o.remove(); s.prepend(kartica(k)); while (s.children.length > 40) s.lastChild.remove(); }
@@ -178,12 +178,13 @@ for (const b of document.querySelectorAll('nav button')) b.onclick = () => { zav
 { let y0 = null, h0 = 0, m = 0; const r = $('rocaj'); r.onpointerdown = e => { r.setPointerCapture(e.pointerId); y0 = e.clientY; h0 = panel.offsetHeight; m = 0; }; r.onpointermove = e => { if (y0 == null) return; m = Math.max(m, Math.abs(e.clientY - y0)); if (m > 5) { visina = mej(h0 + y0 - e.clientY, 68, innerHeight * .84); postavi(); } }; r.onpointerup = r.onpointercancel = () => { y0 = null; }; r.onclick = () => { if (m > 5) return; visina = panel.offsetHeight > 200 ? 68 : null; postavi(); }; }
 
 // ---------- gumbi ----------
-function nastaviHitrost(h) { hitrost = h; for (const b of document.querySelectorAll('#hitrost button')) b.setAttribute('aria-pressed', +b.dataset.h === h); }
+let zadnjaHitrost = 1;
+function nastaviHitrost(h) { if (h) zadnjaHitrost = h; const prej32 = prehitro; hitrost = h; prehitro = h >= 32; if (prej32 && !prehitro && zavihek === 'pogovori' && izbran == null && izbS == null) narisiZavihek(); for (const b of document.querySelectorAll('#hitrost button')) b.setAttribute('aria-pressed', +b.dataset.h === h); }
 for (const b of document.querySelectorAll('#hitrost button')) b.onclick = () => nastaviHitrost(+b.dataset.h);
 let spT = 0; function povej(t, ms = 5200) { const s = $('sporocilo'); s.style.top = zgoraj + 10 + 'px'; s.style.left = vw / 2 + 'px'; s.textContent = t; s.hidden = false; clearTimeout(spT); spT = setTimeout(() => { s.hidden = true; }, ms); }
 $('b-zbor').onclick = () => { if (G.zbor) return povej('Zbor že poteka.'); if (skliciZbor()) { kam.sledi = null; polet(TRG.x, TRG.y + 10, siroko() ? 1 : .8); povej('Zvon kliče na zbor. Ljudje se zbirajo ob vodnjaku, potem bodo glasovali.'); } else povej('Zdaj spijo. Zbor skliči med 7. in 20. uro.'); };
 $('b-karta').onclick = () => { kam.sledi = null; const z = Math.max(vw / SV.w, .3); if (kam.z > z * 1.6) polet(1300, 1000, z); else polet(1300, 940, .85); };
-addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|BUTTON|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); nastaviHitrost(hitrost ? 0 : 1); } });
+addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|BUTTON|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); nastaviHitrost(hitrost ? 0 : zadnjaHitrost); } });
 
 // ---------- Claude ----------
 const ZNACAJ = p => { const T = p.T, n = []; if (T.s > 7) n.push(G2(p, 'družaben', 'družabna')); if (T.s < 4) n.push(G2(p, 'redkobeseden', 'redkobesedna')); if (T.p > 7) n.push(G2(p, 'pogumen', 'pogumna')); if (T.b > 7) n.push(G2(p, 'dober', 'dobra')); if (T.b < 4) n.push(G2(p, 'trd', 'trda')); if (T.a > 7) n.push(G2(p, 'ambiciozen', 'ambiciozna')); if (T.h > 7) n.push(G2(p, 'šaljiv', 'šaljiva')); return n.join(', '); };
@@ -280,13 +281,13 @@ addEventListener('pagehide', () => shrani(true));
 let prej = 0, osv = 0, kron = 0, zadShr = performance.now();
 function zanka(t) {
   requestAnimationFrame(zanka); const ms = Math.min(90, t - prej); prej = t; const dt = ms / 1000 * 4 * hitrost;
-  if (lovi) korakLova(); else if (dt) { try { korak(dt); } catch (e) { console.error(e); } korakZivali(dt); }
+  if (lovi) korakLova(); else if (dt) { try { const n = Math.ceil(dt); for (let i = 0; i < n; i++) korak(dt / n); } catch (e) { console.error(e); } korakZivali(dt); }
   if (tek) { tek.t += ms; const q = Math.min(1, tek.t / tek.T), k = q < .5 ? 2 * q * q : 1 - (2 - 2 * q) ** 2 / 2; if (kam.sledi != null) { tek.x = G.vsi[kam.sledi].x; tek.y = G.vsi[kam.sledi].y - 20; } kam.x = tek.x0 + (tek.x - tek.x0) * k; kam.y = tek.y0 + (tek.y - tek.y0) * k; kam.z = tek.z0 * (tek.z / tek.z0) ** k; if (q >= 1) tek = null; }
   else if (kam.sledi != null && G.vsi[kam.sledi].odsel) kam.sledi = null;
   else if (kam.sledi != null) { const p = G.vsi[kam.sledi]; kam.x += (p.x - kam.x) * .12; kam.y += (p.y - 20 - kam.y) * .12; }
   risi(cx, t, hitrost ? ms : 0);
   if (t - osv > 500) { osv = t; $('ura').textContent = `${dan()}. dan, ${cas()}`; $('doba').textContent = doba(); $('z-ljudje').textContent = G.ljudje.length + G.otroci.length; for (const [k, m] of [['les', 12], ['kamen', 8], ['hrana', 50], ['denar', 0]]) { const e = $('z-' + k); e.textContent = Math.round(G[k]); e.parentNode.className = G[k] < m ? 'malo' : ''; }
-    if (izbran != null) osebaOsvezi(G.vsi[izbran]); else if (izbS == null) { if (zavihek === 'ljudje') for (const e of document.querySelectorAll('[data-p]')) { const p = G.vsi[+e.dataset.p]; e.textContent = poklicIme(p) + ', ' + pocne(p); } if (zavihek === 'razvoj' && ++kron % 4 === 0) razvojOsvezi(); if (zavihek === 'kronika' && G.novo && vs.scrollTop < 30) { vs.replaceChildren(); kronikaTab(); } }
+    if (izbran != null) osebaOsvezi(G.vsi[izbran]); else if (izbS == null) { if (prehitro && zavihek === 'pogovori' && ++kron % 3 === 0 && vs.scrollTop < 140 && $('seznam')) $('seznam').replaceChildren(...kartice.filter(k => vFiltru(k) && k.l.length > 1).slice(0, 10).map(kartica)); if (zavihek === 'ljudje') for (const e of document.querySelectorAll('[data-p]')) { const p = G.vsi[+e.dataset.p]; e.textContent = poklicIme(p) + ', ' + pocne(p); } if (zavihek === 'razvoj' && ++kron % 4 === 0) razvojOsvezi(); if (zavihek === 'kronika' && G.novo && vs.scrollTop < 30) { vs.replaceChildren(); kronikaTab(); } }
     const k = G.kronika[0]; if (k && zanka.k !== k && zanka.k !== undefined && (k.v === 'vazno' || k.v === 'slabo' || ['gradnja', 'ljubezen', 'rojstvo', 'prihod', 'odhod'].includes(k.v))) povej(k.b); zanka.k = k || null; }
   if (t - zadShr > 30000) { zadShr = t; shrani(); }
 }

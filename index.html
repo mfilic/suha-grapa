@@ -28,7 +28,9 @@ claude-share{--claude-background:var(--pt3);--claude-color:#f4fbf7;--claude-radi
 .gumbi button{min-width:44px;height:44px;border-radius:10px;background:var(--pt);font-weight:700;padding:0 12px;box-shadow:0 3px 0 #08292b}
 .gumbi button[aria-pressed=true]{background:var(--pesek);color:#2a1408}
 .gumbi button:active{transform:translateY(2px);box-shadow:0 1px 0 #08292b}
-#hitrost button{padding:0 9px}
+#hitrost{gap:0;border-radius:10px;box-shadow:0 3px 0 #08292b}#hitrost button{padding:0 7px;border-radius:0;box-shadow:none}#hitrost button+button{border-left:2px solid var(--pt3)}#hitrost button:first-child{border-radius:10px 0 0 10px}#hitrost button:last-child{border-radius:0 10px 10px 0}#hitrost button:active{transform:none}
+@media(max-width:379px){#levo button{padding:0 7px!important}}
+@media(max-width:439px){.gumbi{gap:5px}#levo button{padding:0 10px}#b-zbor span{display:none}#b-zbor{text-transform:capitalize}}
 #sporocilo{position:fixed;z-index:4;left:50%;top:90px;transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);background:#fffaf0;color:#2a1408;border-radius:10px;padding:10px 14px;box-shadow:0 4px 0 rgba(60,20,20,.35);text-align:center}
 #panel{position:fixed;z-index:3;left:0;right:0;bottom:0;height:45%;background:var(--pt);display:flex;flex-direction:column;box-shadow:0 -3px 0 #08292b}
 #rocaj{height:22px;flex:none;display:grid;place-items:center;touch-action:none;cursor:ns-resize;width:100%}
@@ -92,8 +94,8 @@ h3{font-size:17px;font-weight:700;color:var(--pesek);margin:18px 0 6px}
   </div>
 </header>
 <div id="sporocilo" role="status" hidden></div>
-<div class="gumbi" id="levo"><button id="b-zbor">Skliči zbor</button><button id="b-karta" aria-label="Pokaži celo mesto">Karta</button></div>
-<div class="gumbi" id="hitrost" role="group" aria-label="Hitrost časa"><button data-h="0" aria-label="Ustavi čas">II</button><button data-h="1">1×</button><button data-h="3">3×</button><button data-h="8">8×</button></div>
+<div class="gumbi" id="levo"><button id="b-zbor" aria-label="Skliči zbor"><span>Skliči </span>zbor</button><button id="b-karta" aria-label="Pokaži celo mesto">Karta</button></div>
+<div class="gumbi" id="hitrost" role="group" aria-label="Hitrost časa"><button data-h="0" aria-label="Ustavi čas">II</button><button data-h="1">1×</button><button data-h="3">3×</button><button data-h="8">8×</button><button data-h="32">32×</button></div>
 <section id="panel" aria-label="Dogajanje v mestu">
   <button id="rocaj" aria-label="Povečaj ali pomanjšaj okno"></button>
   <nav role="tablist"><button role="tab" data-t="pogovori">Pogovori</button><button role="tab" data-t="ljudje">Ljudje</button><button role="tab" data-t="razvoj">Razvoj</button><button role="tab" data-t="kronika">Kronika</button></nav>
