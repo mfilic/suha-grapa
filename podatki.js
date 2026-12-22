@@ -64,7 +64,7 @@ const B_ID = Object.keys(STAVBE);
 // "o pekarni" ipd.: mestnik brez predloga
 const oStavbi = b => 'o ' + STAVBE[b].v.replace(/^\S+ /, '');
 const jeKoncan = b => ({ m:'je končan', f:'je končana', n:'je končano', p:'so končane' })[STAVBE[b].g];
-const vel = s => s[0].toUpperCase() + s.slice(1);
+const vel = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 
 // Poklici: [moški, ženska]. zaloga = surovina, ki jo delo prinaša, na uro
 const POKLICI = {
@@ -144,4 +144,4 @@ const SANJE = {
   sloves: g => 'hoče, da bi o ' + g('njem','njej') + ' peli pesmi',
 };
 
-const DOBE = [[0,'Tabor'],[5,'Naselje'],[12,'Vas'],[22,'Trg'],[34,'Mesto'],[50,'Ponosno mesto']];
+const DOBE = [[0,'Tabor'],[5,'Naselje'],[12,'Vas'],[22,'Trg'],[34,'Mesto'],[50,'Ponosno mesto'],[90,'Velemesto'],[150,'Metropola'],[230,'Megalopolis']];

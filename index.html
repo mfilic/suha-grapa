@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Suha Grapa</title>
-<meta name="claude:search" content="Simulacijska igra kavbojskega mesta v slovenščini. Začne ga 50 ljudi z lastnimi značaji in sanjami. Sami se pogovarjajo, prepirajo, zaljubljajo, imajo otroke, se selijo in gradijo. Mesto živi naprej tudi med odsotnostjo, ob vrnitvi čaka poročilo o napredku. Igralec opazuje, tapne človeka, se z njim pogovori in skliče zbor. Risan zemljevid puščave s saloonom, hlevom in rudnikom; western town life sim, colony simulation, podobno igram Sims in RimWorld.">
+<meta name="claude:search" content="Simulacijska igra kavbojskega mesta v slovenščini. Začne ga 50 ljudi z lastnimi značaji in sanjami. Sami se pogovarjajo, zaljubljajo, imajo otroke, se selijo in gradijo: od šotorov čez elektriko, avtomobile in nakupovalne centre do vesolja. Mesto živi naprej tudi med odsotnostjo, ob vrnitvi čaka poročilo o napredku. Igralec opazuje, tapne človeka, se z njim pogovori in skliče zbor. Risan zemljevid puščave s saloonom, hlevom in rudnikom; western town life sim, colony simulation, podobno igram Sims in RimWorld.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sancreek&family=Zilla+Slab:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Sancreek&family=Zilla+Slab:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--pt:#0d4245;--pt2:#135457;--pt3:#1c6a6c;--crta:#2c7b7b;--ink:#f4fbf7;--tiho:#b5d8d2;--pesek:#ffd58a;--rdec:#d63a20;--rdec2:#b32c15}
 *{box-sizing:border-box;min-width:0}
@@ -20,7 +20,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!import
 header{position:fixed;z-index:3;left:0;top:0;right:0;background:var(--pt);padding:8px 14px 9px;box-shadow:0 3px 0 #08292b}
 .vrh{display:flex;align-items:baseline;gap:10px}
 h1{font:400 27px/1.05 Sancreek,Rockwell,serif;color:var(--pesek);white-space:nowrap}
-#doba{color:var(--tiho);white-space:nowrap}#ura{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+h1{flex:none}#doba{color:var(--tiho);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ura{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
 #zaloge{display:flex;gap:16px;margin-top:5px;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
 #zaloge span{display:flex;align-items:center;gap:5px}#zaloge svg{width:19px;height:19px}#zaloge .malo{color:#ffad94}
 claude-share{--claude-background:var(--pt3);--claude-color:#f4fbf7;--claude-radius:8px;--claude-height:30px;margin-left:6px}
@@ -74,6 +74,7 @@ h3{font-size:17px;font-weight:700;color:var(--pesek);margin:18px 0 6px}
 .gradnja{background:var(--pt2);border-radius:10px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;display:block}.gradnja b{display:block}.gradnja small{color:var(--tiho);font-size:14px}
 .stav{display:flex;flex-wrap:wrap;gap:7px}.stav button{min-height:44px;background:var(--pt2);border-radius:10px;padding:0 12px}.stav small{color:var(--pesek)}
 .graf{display:flex;align-items:flex-end;gap:3px;height:84px;border-bottom:2px solid var(--crta)}.graf i{flex:1;background:var(--pesek);border-radius:3px 3px 0 0}.graf i:last-child{background:var(--rdec)}
+.dobe{list-style:none;margin:0;padding:0;display:flex;gap:5px}.dobe li{flex:1;border-top:6px solid var(--pt3);padding-top:5px;font-size:13px;line-height:1.2;color:var(--tiho);overflow-wrap:anywhere;hyphens:auto}.dobe .bila{border-color:var(--pesek)}.dobe .zdaj{border-color:var(--rdec);color:var(--ink);font-weight:700}
 .os{display:flex;justify-content:space-between;color:var(--tiho);font-size:14px;margin-top:4px}
 #okno{border:0;padding:0;border-radius:14px;background:var(--pt);color:var(--ink);width:min(92vw,460px);max-height:min(84vh,680px);box-shadow:0 6px 0 #08292b;overflow:hidden}#okno[open]{display:flex;flex-direction:column}#okno::backdrop{background:rgba(40,14,20,.6)}
 #okno h2{font:400 27px/1.1 Sancreek,Rockwell,serif;color:var(--pesek);padding:18px 18px 8px}#okno-v{outline:0;overflow-y:auto;padding:0 18px 14px}#okno-ok{margin:10px 18px 20px;width:auto;flex:none}
@@ -106,7 +107,9 @@ h3{font-size:17px;font-weight:700;color:var(--pesek);margin:18px 0 6px}
 <script src="govor.js"></script>
 <script src="svet.js"></script>
 <script src="druzina.js"></script>
+<script src="dobe.js"></script>
 <script src="slika.js"></script>
+<script src="moderno.js"></script>
 <script src="vmesnik.js"></script>
 </body>
 </html>

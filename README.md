@@ -1,6 +1,6 @@
 # Suha Grapa
 
-Kavbojsko mesto, v katerem prebivalci govorijo slovensko in živijo po svoje. Sami se pogovarjajo, prepirajo, zaljubljajo, imajo otroke, se selijo, predlagajo stavbe in jih gradijo.
+Mesto, ki začne kot kavbojski tabor in samo raste do vesoljske dobe. Prebivalci govorijo slovensko in živijo po svoje: pogovarjajo se, prepirajo, zaljubljajo, imajo otroke, se selijo, predlagajo stavbe in jih gradijo.
 
 **Igraj:** https://mfilic.github.io/suha-grapa/
 
@@ -14,6 +14,10 @@ Kavbojsko mesto, v katerem prebivalci govorijo slovensko in živijo po svoje. Sa
 
 Napredek se shrani v tvojem brskalniku.
 
+## Dobe
+
+Divji zahod, doba elektrike, doba avtomobilov, moderna doba, zelena prihodnost in vesoljska doba. V novo dobo mesto stopi, ko meščani sami izglasujejo in zgradijo ključno stavbo. Kaj jim še manjka, piše v zavihku Razvoj.
+
 ## Datoteke
 
 | Datoteka | Vsebina |
@@ -23,7 +27,9 @@ Napredek se shrani v tvojem brskalniku.
 | `govor.js` | slovnica in pogovori |
 | `svet.js` | čas, odločanje, delo in dogodki |
 | `druzina.js` | otroci, staranje in selitve |
+| `dobe.js` | napredek skozi dobe, avtomobili, izumi in vesolje |
 | `slika.js` | risanje mesta |
+| `moderno.js` | risbe novih stavb, vozil in ulic |
 | `vmesnik.js` | gumbi, zavihki in shranjevanje |
 
 Igra ne potrebuje namestitve. Za zagon na svojem računalniku odpri `index.html`.
