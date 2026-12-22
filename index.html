@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Suha Grapa</title>
+<meta name="claude:search" content="Simulacijska igra kavbojskega mesta v slovenščini. Začne ga 50 ljudi z lastnimi značaji in sanjami. Sami se pogovarjajo, prepirajo, zaljubljajo, imajo otroke, se selijo in gradijo. Mesto živi naprej tudi med odsotnostjo, ob vrnitvi čaka poročilo o napredku. Igralec opazuje, tapne človeka, se z njim pogovori in skliče zbor. Risan zemljevid puščave s saloonom, hlevom in rudnikom; western town life sim, colony simulation, podobno igram Sims in RimWorld.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sancreek&family=Zilla+Slab:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--pt:#0d4245;--pt2:#135457;--pt3:#1c6a6c;--crta:#2c7b7b;--ink:#f4fbf7;--tiho:#b5d8d2;--pesek:#ffd58a;--rdec:#d63a20;--rdec2:#b32c15}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#dc9b52;color:var(--ink);font:500 16px/1.42 'Zilla Slab','Rockwell',Georgia,serif;-webkit-text-size-adjust:100%;font-variant-numeric:lining-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--pesek);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!important}
+#svet{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header{position:fixed;z-index:3;left:0;top:0;right:0;background:var(--pt);padding:8px 14px 9px;box-shadow:0 3px 0 #08292b}
+.vrh{display:flex;align-items:baseline;gap:10px}
+h1{font:400 27px/1.05 Sancreek,Rockwell,serif;color:var(--pesek);white-space:nowrap}
+#doba{color:var(--tiho);white-space:nowrap}#ura{margin-left:auto;font-weight:700;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+#zaloge{display:flex;gap:16px;margin-top:5px;font-weight:700;font-variant-numeric:lining-nums tabular-nums}
+#zaloge span{display:flex;align-items:center;gap:5px}#zaloge svg{width:19px;height:19px}#zaloge .malo{color:#ffad94}
+claude-share{--claude-background:var(--pt3);--claude-color:#f4fbf7;--claude-radius:8px;--claude-height:30px;margin-left:6px}
+.gumbi{position:fixed;z-index:2;display:flex;gap:6px}
+.gumbi button{min-width:44px;height:44px;border-radius:10px;background:var(--pt);font-weight:700;padding:0 12px;box-shadow:0 3px 0 #08292b}
+.gumbi button[aria-pressed=true]{background:var(--pesek);color:#2a1408}
+.gumbi button:active{transform:translateY(2px);box-shadow:0 1px 0 #08292b}
+#hitrost button{padding:0 9px}
+#sporocilo{position:fixed;z-index:4;left:50%;top:90px;transform:translateX(-50%);width:max-content;max-width:min(92vw,440px);background:#fffaf0;color:#2a1408;border-radius:10px;padding:10px 14px;box-shadow:0 4px 0 rgba(60,20,20,.35);text-align:center}
+#panel{position:fixed;z-index:3;left:0;right:0;bottom:0;height:45%;background:var(--pt);display:flex;flex-direction:column;box-shadow:0 -3px 0 #08292b}
+#rocaj{height:22px;flex:none;display:grid;place-items:center;touch-action:none;cursor:ns-resize;width:100%}
+#rocaj::before{content:"";width:46px;height:5px;border-radius:3px;background:var(--crta)}
+nav{display:flex;flex:none;border-bottom:2px solid var(--pt3)}
+nav button{flex:1;height:44px;color:var(--tiho);font-weight:700;border-bottom:4px solid transparent;margin-bottom:-2px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--rdec)}
+#vsebina{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 14px 28px}
+@media(min-width:820px){#panel{left:auto;top:0;width:390px;height:100%!important;box-shadow:-3px 0 0 #08292b}#rocaj{display:none}header{right:390px}nav button{height:54px}}
+.glavni{display:block;width:100%;min-height:48px;border-radius:10px;background:var(--rdec);color:#fff;font-weight:700;padding:8px 14px;box-shadow:0 3px 0 #7d1c0b}
+.glavni:active{transform:translateY(2px);box-shadow:0 1px 0 #7d1c0b}.glavni:disabled{background:var(--pt3);box-shadow:none;color:var(--tiho);cursor:default}
+.drugi{min-height:44px;border-radius:10px;background:var(--pt3);font-weight:700;padding:6px 14px}
+.opomba{color:var(--tiho);font-size:14px;margin-top:7px}
+.cipi{display:flex;gap:6px;overflow-x:auto;margin:12px -14px 10px;padding:0 14px;scrollbar-width:none}
+.cipi button{flex:none;height:44px;border-radius:22px;padding:0 15px;background:var(--pt2);color:var(--tiho);font-weight:700}
+.cipi button[aria-pressed=true]{background:var(--pesek);color:#2a1408}
+.pog{background:var(--pt2);border-radius:10px;padding:10px 12px;margin-bottom:9px}
+.pog.ai{background:#17605a;box-shadow:inset 0 0 0 2px #3f9d8d}
+.pog .g{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;margin-bottom:4px;width:100%;text-align:left}
+.pog .g b{color:var(--pesek)}.pog .g small{color:var(--tiho);font-size:14px}
+.pog p b{color:#ffb9a3}.pog p+p{margin-top:2px}
+#novi{position:sticky;top:0;display:block;margin:0 auto 8px;background:var(--pesek);color:#2a1408;font-weight:700;border-radius:20px;height:40px;padding:0 16px;z-index:1}
+.vrsta{display:flex;gap:9px;margin-bottom:10px}.vrsta input,.vrsta select{flex:1 1 0}.vrsta button{flex:none}
+input[type=text],input[type=search],select{height:46px;border-radius:10px;border:2px solid var(--crta);background:#08302f;padding:0 12px;font-size:16px;width:100%}
+input::placeholder{color:#8fbab4}
+.clo{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:7px 0;border-bottom:1px solid var(--pt3)}
+.clo canvas,.kdo canvas{border-radius:9px;flex:none}.clo b{display:block}.clo small{color:var(--tiho);font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clo span{flex:1}
+.kdo{display:flex;gap:13px;align-items:center}.kdo h2{font:400 26px/1.1 Sancreek,Rockwell,serif;color:var(--pesek)}
+.nazaj{height:44px;color:var(--tiho);font-weight:700;margin:-8px 0 2px}
+.misel{background:#fffaf0;color:#2a1408;border-radius:12px;padding:10px 13px;margin:12px 0;position:relative}
+.misel::before{content:"";position:absolute;left:26px;top:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#fffaf0}
+.mere{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:12px 0}
+.mera{font-size:15px}.pas{height:9px;border-radius:5px;background:#08302f;overflow:hidden;margin-top:3px}.pas i{display:block;height:100%;background:var(--pesek);border-radius:5px}.pas i.slabo{background:#ff7a5a}
+h3{font-size:17px;font-weight:700;color:var(--pesek);margin:18px 0 6px}
+.vezi{display:flex;flex-wrap:wrap;gap:7px}.vezi button{min-height:44px;border-radius:10px;background:var(--pt2);padding:4px 12px;text-align:left}.vezi small{color:var(--tiho);font-size:14px}
+.sp li{padding:6px 0;border-bottom:1px solid var(--pt3)}.sp small{color:var(--tiho);font-size:14px;margin-right:6px;font-variant-numeric:lining-nums tabular-nums}
+.sp .vazno{color:var(--pesek);font-weight:700}.sp .slabo{color:#ffb09a}
+.klepet{display:flex;flex-direction:column;gap:7px;margin:8px 0}.klepet p{max-width:86%;border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}
+.klepet .jaz{align-self:flex-end;background:var(--pt3)}.klepet .on{align-self:flex-start;background:#fffaf0;color:#2a1408}
+.gradnja{background:var(--pt2);border-radius:10px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left;display:block}.gradnja b{display:block}.gradnja small{color:var(--tiho);font-size:14px}
+.stav{display:flex;flex-wrap:wrap;gap:7px}.stav button{min-height:44px;background:var(--pt2);border-radius:10px;padding:0 12px}.stav small{color:var(--pesek)}
+.graf{display:flex;align-items:flex-end;gap:3px;height:84px;border-bottom:2px solid var(--crta)}.graf i{flex:1;background:var(--pesek);border-radius:3px 3px 0 0}.graf i:last-child{background:var(--rdec)}
+.os{display:flex;justify-content:space-between;color:var(--tiho);font-size:14px;margin-top:4px}
+#okno{border:0;padding:0;border-radius:14px;background:var(--pt);color:var(--ink);width:min(92vw,460px);max-height:min(84vh,680px);box-shadow:0 6px 0 #08292b;overflow:hidden}#okno[open]{display:flex;flex-direction:column}#okno::backdrop{background:rgba(40,14,20,.6)}
+#okno h2{font:400 27px/1.1 Sancreek,Rockwell,serif;color:var(--pesek);padding:18px 18px 8px}#okno-v{outline:0;overflow-y:auto;padding:0 18px 14px}#okno-ok{margin:10px 18px 20px;width:auto;flex:none}
+.stev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 4px}.stev div{background:var(--pt2);border-radius:10px;padding:9px 8px;text-align:center;font-size:14px;color:var(--tiho)}.stev b{display:block;font-size:20px;color:var(--ink)}.vaz{color:var(--pesek);font-weight:700;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="svet" aria-label="Pogled na mesto Suha Grapa"></canvas>
+<header>
+  <div class="vrh"><h1>Suha Grapa</h1><span id="doba">Tabor</span><span id="ura">1. dan, 06:52</span><claude-share></claude-share></div>
+  <div id="zaloge" aria-label="Zaloge mesta">
+    <span title="Les"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 7h12v7H2z" fill="#c98d52"/><circle cx="14" cy="10.500" r="4" fill="#f0c98a"/><circle cx="14" cy="10.500" r="1.800" fill="#a86a38"/></svg><b id="z-les">0</b></span>
+    <span title="Kamen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 15l2-7 6-4 6 3 2 8z" fill="#c9c0ba"/><path d="M10 15l1-9 5 1 2 8z" fill="#94898c"/></svg><b id="z-kamen">0</b></span>
+    <span title="Hrana"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 6h10c3 5 3 11-1 12H6C2 17 2 11 5 6z" fill="#ecd9a8"/><path d="M6 3h8l-1.500 3h-5z" fill="#c9a86a"/><path d="M10 9v6M7.500 11l2.500 2 2.500-2" stroke="#a8642c" stroke-width="1.500" fill="none"/></svg><b id="z-hrana">0</b></span>
+    <span title="Denar"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#f1c03f"/><circle cx="10" cy="10" r="5.500" fill="#ffe08a"/></svg><b id="z-denar">0</b></span>
+    <span title="Prebivalci" style="margin-left:auto"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="8" rx="9" ry="2.200" fill="#e9b26a"/><path d="M5 8l1-6 4 1.500L14 2l1 6z" fill="#e9b26a"/><path d="M6 9h8c0 8-8 8-8 0z" fill="#f0c39a"/></svg><b id="z-ljudje">50</b></span>
+  </div>
+</header>
+<div id="sporocilo" role="status" hidden></div>
+<div class="gumbi" id="levo"><button id="b-zbor">Skliči zbor</button><button id="b-karta" aria-label="Pokaži celo mesto">Karta</button></div>
+<div class="gumbi" id="hitrost" role="group" aria-label="Hitrost časa"><button data-h="0" aria-label="Ustavi čas">II</button><button data-h="1">1×</button><button data-h="3">3×</button><button data-h="8">8×</button></div>
+<section id="panel" aria-label="Dogajanje v mestu">
+  <button id="rocaj" aria-label="Povečaj ali pomanjšaj okno"></button>
+  <nav role="tablist"><button role="tab" data-t="pogovori">Pogovori</button><button role="tab" data-t="ljudje">Ljudje</button><button role="tab" data-t="razvoj">Razvoj</button><button role="tab" data-t="kronika">Kronika</button></nav>
+  <div id="vsebina" tabindex="-1"></div>
+</section>
+<dialog id="okno" aria-labelledby="okno-n"><h2 id="okno-n">Medtem ko te ni bilo</h2><div id="okno-v"></div><button id="okno-ok" class="glavni" type="button" autofocus>Nazaj v mesto</button></dialog>
+<script src="podatki.js"></script>
+<script src="govor.js"></script>
+<script src="svet.js"></script>
+<script src="druzina.js"></script>
+<script src="slika.js"></script>
+<script src="vmesnik.js"></script>
+</body>
+</html>
