@@ -132,11 +132,14 @@ function predlagaj(p, b) {
 
 // ---------- razvoj ----------
 function razvojTab() {
+  vs.dataset.d = [dan(), E()].join();
   const r = razvoj(), i = DOBE.findIndex(d => d[0] > r), n = DOBE[i], pr = DOBE[(i < 0 ? DOBE.length : i) - 1];
   vs.append(el('b', '', n ? `${doba()}. Do stopnje »${n[1]}« manjka še ${n[0] - r} gradenj.`.replace(/še (\d+) gradenj/, (_, k) => `še ${k} ${k % 100 == 1 ? 'gradnja' : k % 100 == 2 ? 'gradnji' : k % 100 == 3 || k % 100 == 4 ? 'gradnje' : 'gradenj'}`) : `${doba()}. Suha Grapa je na zemljevidu!`)); if (n) { const q = el('i'); q.style.width = (r - pr[0]) / (n[0] - pr[0]) * 100 + '%'; vs.append(el('div', 'pas', q)); }
   const st = (G.stat || []).slice(-30); if (st.length > 2) { const m = Math.max(1, ...st.map(x => x[1])), g = el('div', 'graf'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', `Razvoj od ${st[0][0]}. do ${st[st.length - 1][0]}. dne: od ${st[0][1]} do ${st[st.length - 1][1]} gradenj`); for (const x of st) { const i = el('i'); i.style.height = Math.max(3, x[1] / m * 100) + '%'; i.title = `${x[0]}. dan: ${x[1]}`; g.append(i); } vs.append(el('h3', '', 'Napredek po dnevih'), g, el('div', 'os', el('span', '', `${st[0][0]}. dan: ${st[0][1]}`), el('span', '', `${st[st.length - 1][0]}. dan: ${st[st.length - 1][1]} gradenj`))); }
   { const e = E(), k = Object.keys(KLJUCNE).find(b => KLJUCNE[b] === e + 1), l = el('ol', 'dobe'); DOBE_E.forEach((t, i) => l.append(el('li', i < e ? 'bila' : i === e ? 'zdaj' : '', t))); vs.append(el('h3', '', 'Dobe mesta'), l); const st = k && G.stavbe.find(s => s.b === k), pg = k && pogojKljuca(k);
     vs.append(el('p', 'opomba', !k ? `Naprej ni več načrta: mesto izumlja in leti, kamor hoče. Odprav v vesolje: ${G.odprav || 0}.` : st ? `Gradijo ključno stavbo za naslednjo dobo: ${STAVBE[k].ime}.` : pg ? `Naslednja: ${DOBE_E[e + 1].toLowerCase()}. Odpre jo ${STAVBE[k].ime}. Prej potrebujejo: ${pg}.` : `Naslednja: ${DOBE_E[e + 1].toLowerCase()}. Meščani zdaj lahko predlagajo: ${STAVBE[k].ime}.`)); }
+  { const l = el('ul', 'nap'); l.id = 'napoved'; for (const [n, t] of napoved()) l.append(el('li', '', el('b', '', n), t)); vs.append(el('h3', '', 'Napoved'), l); }
+  if ((G.kolonije || []).length) { const l = el('ul', 'sp'); for (const k of [...G.kolonije].sort((a, b) => b.preb - a.preb).slice(0, 12)) l.append(el('li', '', `${k.i} ${k.kje}: ${ljudiS(k.preb)}`)); const s = G.kolonije.reduce((v, k) => v + k.preb, 0); vs.append(el('h3', '', 'Kolonije Suhe Grape'), el('p', '', `Prebivalcev v kolonijah: ${s}. Skupaj z mestom: ${s + G.ljudje.length + G.otroci.length}.`), l); }
   if ((G.izumi || []).length) vs.append(el('h3', '', 'Izumi'), el('p', '', 'Meščani so izumili ' + G.izumi.slice(-7).reverse().join(', ') + '.'));
   const d = el('div'); d.id = 'razvoj'; vs.append(d); razvojOsvezi();
 }
@@ -151,7 +154,7 @@ function razvojOsvezi() {
 function stavbaTab(s) {
   const S = STAVBE[s.b]; vs.append(gumb('nazaj', '‹ Nazaj', () => { izbS = null; narisiZavihek(); }), el('div', 'kdo', el('h2', '', vel(S.ime))));
   const lj = STAN[s.b] ? [...stanovalci(s), ...G.otroci.filter(o => { const d = domTocka(o).s; return d && d.id === s.id; })] : G.ljudje.filter(p => S.poklic && p.delo === S.poklic), a = s.avtor != null && G.vsi[s.avtor];
-  vs.append(el('p', '', s.p < 1 ? `${s.obn != null ? 'Prenova' : s.niv ? 'Povečava' : 'Gradnja'}: ${Math.round(s.p * 100)} %.${mankaZa(s) ? ` Delo stoji, ker ni ${mankaZa(s) === 'les' ? 'lesa' : 'kamna'}.` : ''}` : `Stopnja ${s.niv} od 3.${s.mod ? ' Podoba: ' + ['', 'opeka', 'petdeseta leta', 'steklo in beton', 'zelena prihodnost', 'pametno steklo'][s.mod] + '.' : E() && !PRENOVA.has(s.b) && !NOVE[s.b] ? ' Ostaja takšna kot nekoč, ker je del dediščine.' : ''}`)); if (a) vs.append(el('p', '', `Zamisel je ${G2(a, 'dal', 'dala')} ${a.ime} ${a.priimek}: »${nak(S.razlog)}«`));
+  vs.append(el('p', '', s.p < 1 ? `${s.obn != null ? 'Prenova' : s.niv ? 'Povečava' : 'Gradnja'}: ${Math.round(s.p * 100)} %.${mankaZa(s) ? ` Delo stoji, ker ni ${mankaZa(s) === 'les' ? 'lesa' : 'kamna'}.` : ''}` : `Stopnja ${s.niv} od 3.${s.mod ? ' Podoba: ' + ['', 'opeka', 'petdeseta leta', 'steklo in beton', 'zelena prihodnost', 'pametno steklo', 'biser', 'zvezdno steklo'][s.mod] + '.' : E() && !PRENOVA.has(s.b) && !NOVE[s.b] ? ' Ostaja takšna kot nekoč, ker je del dediščine.' : ''}`)); if (a) vs.append(el('p', '', `Zamisel je ${G2(a, 'dal', 'dala')} ${a.ime} ${a.priimek}: »${nak(S.razlog)}«`));
   if (lj.length) { vs.append(el('h3', '', STAN[s.b] ? 'Tu živijo' : 'Tu dela')); for (const p of lj) { const b = gumb('clo', slika(p, 44), () => izberi(p.id)); b.append(el('span', '', el('b', '', p.ime + ' ' + p.priimek), el('small', '', pocne(p)))); vs.append(b); } }
 }
 // ---------- poročilo o odsotnosti ----------
@@ -187,7 +190,7 @@ function nastaviHitrost(h) { if (h) zadnjaHitrost = h; const prej32 = prehitro; 
 for (const b of document.querySelectorAll('#hitrost button')) b.onclick = () => nastaviHitrost(+b.dataset.h);
 let spT = 0; function povej(t, ms = 5200) { const s = $('sporocilo'); s.style.top = zgoraj + 10 + 'px'; s.style.left = vw / 2 + 'px'; s.textContent = t; s.hidden = false; clearTimeout(spT); spT = setTimeout(() => { s.hidden = true; }, ms); }
 $('b-zbor').onclick = () => { if (G.zbor) return povej('Zbor že poteka.'); if (skliciZbor()) { kam.sledi = null; polet(TRG.x, TRG.y + 10, siroko() ? 1 : .8); povej('Zvon kliče na zbor. Ljudje se zbirajo ob vodnjaku, potem bodo glasovali.'); } else povej('Zdaj spijo. Zbor skliči med 7. in 20. uro.'); };
-$('b-karta').onclick = () => { kam.sledi = null; const z = Math.max(vw / SV.w, Math.min(.42, vidna() / (visinaSveta() + 60)), E() ? .16 : .26); if (kam.z > z * 1.6) polet(1300, E() ? 1450 : 1000, z); else polet(1300, 940, .85); };
+$('b-karta').onclick = () => { kam.sledi = null; const z = Math.max(vw / SV.w, Math.min(.42, vidna() / (visinaSveta() + 60)), E() ? .16 : .26); if (kam.z > z * 1.6) polet(1300, visinaSveta() / 2, z); else polet(1300, 940, .85); };
 addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|BUTTON|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); nastaviHitrost(hitrost ? 0 : zadnjaHitrost); } });
 
 // ---------- Claude ----------
@@ -263,10 +266,19 @@ const zapis = () => JSON.stringify({ kdaj: Date.now(), kart: kartice.slice(0, 14
 // V oblak gre stisnjen zapis, da velika mesta ne presežejo omejitve velikosti
 async function stisni(s) { try { if (!self.CompressionStream) return null; const u = new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); } catch { return null; } }
 async function razsiri(z) { const u = Uint8Array.from(atob(z), c => c.charCodeAt(0)); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
-let pise = false, zadnjiDb = 0, dbPrebran = false;
+// En dokument sprejme do 256 KiB, zato se zapis velikega mesta razdeli. Deli gredo izmenično v dva sklopa, glavni dokument pa je zadnji: če prenos vmes odpove, ostane prejšnji zapis cel.
+const KOS = 200000; let sklop = 'a';
+async function vOblak(z, s, kdaj) {
+  if (!z || z.length <= KOS) return dbDoc.set(z ? { z, kdaj } : { s, kdaj }); const nov = sklop === 'a' ? 'b' : 'a', n = Math.ceil(z.length / KOS);
+  for (let i = 1; i < n; i++) await dbDel(nov + i).set({ z: z.slice(i * KOS, (i + 1) * KOS), kdaj }); await dbDoc.set({ z: z.slice(0, KOS), kdaj, n, sklop: nov }); sklop = nov;
+}
+async function izOblaka(x) {
+  if (!x.z) return x.s; let z = x.z; if (x.n) { sklop = x.sklop; for (let i = 1; i < x.n; i++) { const d = await dbDel(x.sklop + i).get(), y = d.exists && d.data(); if (!y || y.kdaj !== x.kdaj) return null; z += y.z; } } return razsiri(z);
+}
+let dbDel = null, pise = false, zadnjiDb = 0, dbPrebran = false;
 async function shrani(tudiDb) {
   if (lovi || !G) return; let s; try { s = zapis(); } catch (e) { return; } try { localStorage.setItem(KLJUC, s); } catch {}
-  if (dbDoc && dbPrebran && !pise && (tudiDb || Date.now() - zadnjiDb > 90000)) { pise = true; zadnjiDb = Date.now(); try { const kdaj = Date.now(), z = await stisni(s); await dbDoc.set(z ? { z, kdaj } : { s, kdaj }); } catch {} pise = false; }
+  if (dbDoc && dbPrebran && !pise && (tudiDb || Date.now() - zadnjiDb > 90000)) { pise = true; zadnjiDb = Date.now(); try { const kdaj = Date.now(), z = await stisni(s); await vOblak(z, s, kdaj); } catch {} pise = false; }
 }
 function nalozi(o, dohit) {
   ozivi(o.G); kartice.length = 0; for (const k of o.kart || []) { k.id = 'x' + k.id; kartice.push(k); } naslPog = (G.stPog || 0) + 1000; G.doba = G.doba || doba(); slicice.clear();
@@ -276,7 +288,7 @@ function nalozi(o, dohit) {
 let lovi = null;
 function zacniLov(s) { if (!(s > 240) || lovi) return; const m = Math.min(30 * 1440, Math.floor(s / 5)); lovi = { ost: m, vse: m, sekund: s, prej: posnetek() }; $('sporocilo').hidden = true; }
 function korakLova() {
-  if (lovi.ost > 120) { const n = Math.min(360, lovi.ost - 120); dohiti(n); lovi.ost -= n; } else { const n = Math.min(40, lovi.ost); for (let i = 0; i < n; i++) korak(1); lovi.ost -= n; }
+  if (lovi.ost > 120) { const n = Math.min(360, lovi.ost - 120); dohiti(n, G.ljudje.length > 110 ? 2 : 1); lovi.ost -= n; } else { const n = Math.min(40, lovi.ost); for (let i = 0; i < n; i++) korak(1); lovi.ost -= n; }
   povej(`Mesto je živelo naprej. Dohitevam: ${Math.round((1 - lovi.ost / lovi.vse) * 100)} %`, 1500);
   if (lovi.ost > 0) return; const l = lovi; lovi = null; $('sporocilo').hidden = true; zanka.k = G.kronika[0] || null; const p = porocilo(l.prej, l.sekund);
   if (l.vse >= 60) { G.porocilo = p; if (l.vse >= 120) pokaziPorocilo(); } narisiZavihek(); shrani(true);
@@ -294,7 +306,7 @@ function zanka(t) {
   else if (kam.sledi != null) { const p = G.vsi[kam.sledi]; kam.x += (p.x - kam.x) * .12; kam.y += (p.y - 20 - kam.y) * .12; }
   risi(cx, t, hitrost ? ms : 0);
   if (t - osv > 500) { osv = t; $('ura').textContent = `${dan()}. dan, ${cas()}`; $('doba').textContent = innerWidth > 560 && E() ? doba() + ', ' + DOBE_E[E()].toLowerCase() : doba(); $('z-ljudje').textContent = G.ljudje.length + G.otroci.length; for (const [k, m] of [['les', 12], ['kamen', 8], ['hrana', 50], ['denar', 0]]) { const e = $('z-' + k); e.textContent = Math.round(G[k]); e.parentNode.className = G[k] < m ? 'malo' : ''; }
-    if (izbran != null) osebaOsvezi(G.vsi[izbran]); else if (izbS == null) { if (prehitro && zavihek === 'pogovori' && ++kron % 3 === 0 && vs.scrollTop < 140 && $('seznam')) $('seznam').replaceChildren(...kartice.filter(k => vFiltru(k) && k.l.length > 1).slice(0, 10).map(kartica)); if (zavihek === 'ljudje') for (const e of document.querySelectorAll('[data-p]')) { const p = G.vsi[+e.dataset.p]; e.textContent = poklicIme(p) + ', ' + pocne(p); } if (zavihek === 'razvoj' && ++kron % 4 === 0) razvojOsvezi(); if (zavihek === 'kronika' && G.novo && vs.scrollTop < 30) { vs.replaceChildren(); kronikaTab(); } }
+    if (izbran != null) osebaOsvezi(G.vsi[izbran]); else if (izbS == null) { if (prehitro && zavihek === 'pogovori' && ++kron % 3 === 0 && vs.scrollTop < 140 && $('seznam')) $('seznam').replaceChildren(...kartice.filter(k => vFiltru(k) && k.l.length > 1).slice(0, 10).map(kartica)); if (zavihek === 'ljudje') for (const e of document.querySelectorAll('[data-p]')) { const p = G.vsi[+e.dataset.p]; e.textContent = poklicIme(p) + ', ' + pocne(p); } if (zavihek === 'razvoj' && ++kron % 4 === 0) { if (vs.dataset.d !== [dan(), E()].join()) { const y = vs.scrollTop; narisiZavihek(); vs.scrollTop = y; } razvojOsvezi(); const l = $('napoved'); if (l) l.replaceChildren(...napoved().map(([n, t]) => el('li', '', el('b', '', n), t))); } if (zavihek === 'kronika' && G.novo && vs.scrollTop < 30) { vs.replaceChildren(); kronikaTab(); } }
     const k = G.kronika[0]; if (k && zanka.k !== k && zanka.k !== undefined && (k.v === 'vazno' || k.v === 'slabo' || ['gradnja', 'ljubezen', 'rojstvo', 'prihod', 'odhod', 'izum', 'doba'].includes(k.v))) povej(k.b, k.v === 'doba' ? 9000 : 5200); zanka.k = k || null; }
   if (t - zadShr > 30000) { zadShr = t; shrani(); }
 }
@@ -310,8 +322,8 @@ function zacni(stanje) {
 async function povezi() {
   const c = window.claude; if (!c || !c.use) return;
   c.use('sample').then(s => { sample = s; if (s && izbran == null && izbS == null && zavihek === 'pogovori' || s && izbran != null) narisiZavihek(); }).catch(() => {});
-  try { const [d, u] = await Promise.all([c.use('db'), c.use('user')]); if (!d || !u) return; const id = await u.id(); if (!id) return; dbDoc = d.doc(`data/users/${id}/igra`); const s = await dbDoc.get(); let lok = 0; try { lok = JSON.parse(localStorage.getItem(KLJUC) || '{}').kdaj || 0; } catch {}
-    if (s.exists) { const x = s.data(); if (x && (x.s || x.z) && !zacni.hot && x.kdaj > zacetek0 + 60000) { const t = x.z ? await razsiri(x.z) : x.s; izbran = izbS = null; nalozi(JSON.parse(t), true); narisiZavihek(); } dbPrebran = true; } else if (!(s.metadata && s.metadata.fromCache)) dbPrebran = true; } catch (e) { dbDoc = null; }
+  try { const [d, u] = await Promise.all([c.use('db'), c.use('user')]); if (!d || !u) return; const id = await u.id(); if (!id) return; dbDoc = d.doc(`data/users/${id}/igra`); dbDel = k => d.doc(`data/users/${id}/igra-${k}`); const s = await dbDoc.get(); let lok = 0; try { lok = JSON.parse(localStorage.getItem(KLJUC) || '{}').kdaj || 0; } catch {}
+    if (s.exists) { const x = s.data(); if (x && (x.s || x.z) && !zacni.hot && x.kdaj > zacetek0 + 60000) { const t = await izOblaka(x); if (t) { izbran = izbS = null; nalozi(JSON.parse(t), true); narisiZavihek(); } } dbPrebran = true; } else if (!(s.metadata && s.metadata.fromCache)) dbPrebran = true; } catch (e) { dbDoc = null; }
 }
 let zacetek0 = 0; try { zacetek0 = JSON.parse(localStorage.getItem(KLJUC) || '{}').kdaj || 0; } catch {}
 const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ s: zapis() }));

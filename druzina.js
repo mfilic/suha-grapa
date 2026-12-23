@@ -7,7 +7,7 @@ const letS = n => n === 0 ? 'manj kot leto' : n + ' ' + (n % 100 === 1 ? 'leto' 
 const tukaj = () => [...G.ljudje, ...G.otroci];
 const otrociOd = p => G.vsi.filter(o => o.starsi && o.starsi.includes(p.id));
 const partner = p => p.par != null ? G.vsi[p.par] : null;
-const kapaciteta = s => { const n = Math.max(1, s.niv); return s.b === 'blok' ? 7 + 2 * n : s.b === 'neboticnik' ? 6 + 4 * n : s.b === 'ekostolp' ? 14 + 4 * n : 2 + n + ((s.mod || 0) > 1 ? 1 : 0); };
+const kapaciteta = s => { const n = Math.max(1, s.niv); return s.b === 'blok' ? 7 + 2 * n : s.b === 'neboticnik' ? 6 + 4 * n : s.b === 'ekostolp' ? 14 + 4 * n : s.b === 'vrstne' ? 7 + 2 * n : s.b === 'kapsule' ? 16 + 4 * n : s.b === 'lebdeca' ? 20 + 5 * n : 2 + n + ((s.mod || 0) > 1 ? 1 : 0); };
 const stanovalci = s => G.ljudje.filter(p => p.dom === s.id);
 const prosto = s => kapaciteta(s) - stanovalci(s).length;
 const hise = () => G.stavbe.filter(s => STAN[s.b] && s.niv > 0);
@@ -130,7 +130,7 @@ function pride() {
   if (nazaj.length && verj(.25)) { p = nak(nazaj); p.odsel = null; p.odhaja = p.mika = null; p.dom = null; p.vo = 80; if (!PROSTI.includes(p.delo)) p.delo = nak(PROSTI); kronika(`${p.ime} ${p.priimek} se je ${G2(p,'vrnil','vrnila')} v Suho Grapo. Nikjer ni bilo tako kot doma.`, 'prihod'); }
   else { const z = novi.length ? nak(novi) : sestaviPrisleka(); if (!z) return; p = dodajOsebo(z, { prihod: G.t }); kronika(`V mesto se je ${G2(p,'priselil','priselila')} ${p.ime} ${p.priimek}, ${letS(p.leta)}: ${p.opis}.`, 'prihod'); novica(`V mestu je nov obraz: ${p.ime} ${p.priimek}.`, 1, [p.id]); }
   if (!p) return; G.ljudje.push(p); [p.x, p.y] = CESTA; p.pot = []; p.notri = 0; p.en = 70; p.si = 60; p.govor = 0;
-  nastavi(p, 'prihod', TRG.x + med(-90, 90), TRG.y + med(20, 70), 15, 'Torej to je Suha Grapa. Lep prah imajo.'); zapomni(p, `${G2(p,'Prispel','Prispela')} sem v Suho Grapo.`);
+  nastavi(p, 'prihod', TRG.x + med(-90, 90), TRG.y + med(20, 70), 15, E() > 1 ? 'Torej to je Suha Grapa. Na razglednici je bila manjša.' : 'Torej to je Suha Grapa. Lep prah imajo.'); zapomni(p, `${G2(p,'Prispel','Prispela')} sem v Suho Grapo.`);
 }
 function napoveOdhod(p, zakaj, kraj) {
   const q = partner(p), k = kraj || nak(KRAJI), sk = q && !q.odsel ? [p, q] : [p], ot = otrociOd(p).filter(o => o.otrok && !o.odsel); for (const x of sk) { x.odhaja = { kam: k[0], iz: k[1] }; x.mika = null; }
@@ -151,12 +151,12 @@ function preseli(p, s, zakaj) {
   kronika(`${p.ime} se je ${G2(p,'preselil','preselila')} ${bil == null ? (E() > 1 ? 'iz prikolice ' : 'iz šotora ') : ''}${k}${zakaj ? ', ' + zakaj : ''}.`, 'selitev'); zapomni(p, `${G2(p,'Preselil','Preselila')} sem se ${k}.`);
 }
 function selitve() {
-  let n = 0; const H = hise();
+  let n = 0; const H = hise(), naj = 3 + Math.floor(G.ljudje.length / 35);
   for (const p of G.ljudje) { const q = partner(p); if (!q || q.odsel || p.id > q.id || p.dom === q.dom && p.dom != null) continue; // zakonca skupaj
-    const pri = H.find(s => s.id === p.dom && prosto(s) > 0), prq = H.find(s => s.id === q.dom && prosto(s) > 0), nova = H.find(s => prosto(s) > 1); if (n > 3) break;
+    const pri = H.find(s => s.id === p.dom && prosto(s) > 0), prq = H.find(s => s.id === q.dom && prosto(s) > 0), nova = H.find(s => prosto(s) > 1 + otrociOd(p).filter(o => o.otrok && !o.odsel).length) || H.find(s => prosto(s) > 1); if (n > naj) break;
     if (p.dom != null && pri) { preseli(q, pri); n++; } else if (q.dom != null && prq) { preseli(p, prq); n++; } else if (nova) { preseli(p, nova); preseli(q, nova); n += 2; } }
-  for (const p of G.ljudje) { if (p.dom != null || n > 3 || p.odhaja) continue; const s = H.filter(s => prosto(s) > 0 && !stanovalci(s).some(q => p.odn[q.id] < -25)).sort((a, b) => prosto(b) - prosto(a))[0]; if (s) { preseli(p, s); n++; } }
-  for (const s of H) { if (n > 3) break; const so = stanovalci(s);
+  for (const p of G.ljudje) { if (p.dom != null || n > naj || p.odhaja) continue; const s = H.filter(s => prosto(s) > 0 && !stanovalci(s).some(q => p.odn[q.id] < -25)).sort((a, b) => prosto(b) - prosto(a))[0]; if (s) { preseli(p, s); n++; } }
+  for (const s of H) { if (n > naj) break; const so = stanovalci(s);
     const druz = so.find(p => otrociOd(p).some(o => o.otrok && !o.odsel)), sam = s.b === 'hisa' && so.find(p => p.par == null && !(druz && (p.starsi || []).includes(druz.id)) && (druz && p !== druz && !otrociOd(p).length || so.some(q => p.odn[q.id] < -35)));
     if (!sam) continue; const zameril = so.find(q => sam.odn[q.id] < -35), nov = H.filter(x => x !== s && prosto(x) > 0 && !stanovalci(x).some(q => sam.odn[q.id] < -20 || otrociOd(q).some(o => o.otrok && !o.odsel)))[0]; if (nov) { preseli(sam, nov, zameril ? `ker se ${zNekom(zameril)} ne razume` : 'da ima družina več prostora'); n++; } }
 }
@@ -170,14 +170,14 @@ function zivljenje() {
   for (const o of [...G.otroci]) if (starost(o) >= 18) odrasti(o);
   for (const p of G.ljudje) { const q = partner(p); if (!q || q.odsel || p.odhaja || q.odhaja || p.spol !== 'f') continue;
     if (p.pric && G.t >= p.pric) { rojstvo(p, q); continue; } if (p.pric) continue;
-    const dom = p.dom != null && p.dom === q.dom, ot = otrociOd(p).length; if (starost(p) > 44 || ot > 2 || G.otroci.length > 17 + E() * 3 || G.t - (p.parT || 0) < 2 * 1440) continue;
+    const dom = p.dom != null && p.dom === q.dom, ot = otrociOd(p).length; if (starost(p) > 44 || ot > 2 || G.otroci.length > 17 + E() * 3 + Math.max(0, cetrt() - 1) * 10 || G.t - (p.parT || 0) < 2 * 1440) continue;
     if (verj((dom ? .32 : .1) * (ot ? .45 : 1))) { p.pric = q.pric = G.t + 2 * 1440 + 60; kronika(`${p.ime} in ${q.ime} pričakujeta otroka!`, 'ljubezen'); novica(`${p.ime} in ${q.ime} pričakujeta otroka!`, 2, [p.id, q.id]); } }
   selitve();
   const odr = G.ljudje.length; let odh = 0;
-  for (const p of [...G.ljudje]) { if (odh || p.odhaja || otrociOd(p).some(o => o.otrok)) continue; if (starost(p) >= 80 + p.id % 5) { napoveOdhod(p, 'Zdaj je čas za počitek ob morju.', nak([KRAJI[1], KRAJI[3]])); odh++; } }
+  const najOdh = 1 + Math.floor(odr / 70); for (const p of [...G.ljudje]) { if (odh >= najOdh || p.odhaja || otrociOd(p).some(o => o.otrok)) continue; if (starost(p) >= (odr > najvecOdraslih() - 8 && E() > 1 ? 63 + p.id % 9 : 80 + p.id % 5)) { napoveOdhod(p, 'Zdaj je čas za počitek ob morju.', nak([KRAJI[1], KRAJI[3]])); odh++; } }
   for (const p of G.ljudje) if (p.mika && G.t - p.mika > 1.4 * 1440) { if (!odh && odr > 45 && verj(.7) && !p.pric) { napoveOdhod(p, nak(['Vrata ostajajo odprta.', 'Slovo bo dolgo, objemi pa krepki.', partner(p) ? 'Obljubljata, da bosta pisala.' : 'Obljublja, da bo ' + G2(p, 'pisal.', 'pisala.')])); odh++; } p.mika = null; }
   if (dan() > 5 && odr > 46 && verj(.24)) { const k = G.ljudje.filter(p => !p.mika && !p.odhaja && !p.pric && PROSTI.includes(p.delo)).map(p => [(p.dom == null ? 12 : 0) + (100 - p.vo) * .3 + (['sloves','zlato','bogastvo'].includes(p.sanje) ? 9 : 0) + p.T.p + med(0, 22), p]).sort((a, b) => b[0] - a[0])[0]; if (k) { k[1].mika = G.t; zapomni(k[1], 'Mika me, da bi odš' + G2(k[1], 'el', 'la') + ' drugam.'); } }
-  if (dan() > 4 && verj(odr < 48 ? .5 : odr < 62 + E() * 9 && brezdomni().length < 26 ? .17 + E() * .08 + (imaStavbo('postaja') ? .08 : 0) + (imaStavbo('hotel') ? .05 : 0) : 0)) G.dogodki.push({ t: zacetekDneva() + med(8.5, 15) * 60, k: 'prihod' });
+  for (let i = prihodiDanes(); i > 0; i--) G.dogodki.push({ t: zacetekDneva() + med(8.5, 15) * 60, k: 'prihod' });
   if (imaStavbo('posta') && verj(.12)) { const p = nak(G.vsi.filter(p => p.odsel && !p.otrok && p.iz)); if (p) novica(`Prišlo je pismo ${p.iz}: ${p.ime} vse lepo pozdravlja.`, 1); }
   zapolniMesta(); zivljenjeDobe();
 }

@@ -7,8 +7,8 @@ const KLJUCNE = { elektrarna:1, avtotovarna:2, univerza:3, institut:4, vesolje:5
 
 // Južna četrt: tri nove vrste južno od proge, dostopne z vzhodno in zahodno avenijo
 SV.h = 2900; VRSTE.push(2010, 2300, 2590); for (const y of VRSTE.slice(4)) ULICE.push(y + 54);
-const visinaSveta = () => E() ? SV.h : 1800;
-const ulice = () => E() ? ULICE : ULICE.slice(0, 4);
+const visinaSveta = () => E() < 1 ? 1800 : E() < 2 ? 2900 : [0, 3130, 4090, 4970][cetrt()];
+const ulice = () => ULICE.slice(0, E() ? [0, 7, 10, 13][cetrt()] : 4);
 
 const NOVE = {
   elektrarna: { ime:'elektrarna', gen:'elektrarne', acc:'elektrarno', v:'v elektrarni', kam:'v elektrarno', g:'f', w:170, h:190, doba:0, cena:[70,110,90], delo:150, poklic:'elektrikar', mesta:2, tocka:[2420,1850], napis:'ELEKTRARNA',
@@ -107,16 +107,16 @@ const delezPrenove = () => { const m = G.stavbe.filter(s => s.niv > 0 && PRENOVA
 function pogojKljuca(b) { // kaj še manjka do ključne stavbe; prazno pomeni, da jo ljudje že lahko predlagajo
   const e = KLJUCNE[b]; if (e !== E() + 1) return 'pozneje';
   if (e === 1) return razvoj() < 24 ? `razvoj ${razvoj()} od 24` : !imaStavbo('postaja') ? 'železniška postaja' : '';
-  const d = Math.floor((G.t - (G.eraOd || 0)) / 1440); if (d < 6) return `še ${dni(6 - d)}`; const pr = Math.round(delezPrenove() * 100); return pr < 50 ? `prenovljenih stavb ${pr} od 50 %` : '';
+  const d = Math.floor((G.t - (G.eraOd || 0)) / 1440); if (d < 6) return `še ${dni(6 - d)}`; const pr = Math.round(delezPrenove() * 100); if (e === 6 && cetrt() < 2) return 'most čez reko'; if (e === 7 && cetrt() < 3) return 'podzemna železnica'; return pr < 50 ? `prenovljenih stavb ${pr} od 50 %` : '';
 }
-const najvec = b => b === 'hisa' ? HISE_LOTI.length : STAVBE[b].loti ? STAVBE[b].loti.length : 1;
+const najvec = b => b === 'hisa' ? HISE_LOTI.length : STAVBE[b].loti ? STAVBE[b].loti.filter(l => vrstaOdprta(l[0])).length : STAVBE[b].tocke ? STAVBE[b].tocke.filter(t => t[1] < visinaSveta()).length : 1;
 function potrebaNova(b) {
   const D = STAVBE[b]; if (E() < D.doba || G.stavbe.filter(s => s.b === b).length >= najvec(b)) return 0;
-  if (KLJUCNE[b]) return pogojKljuca(b) ? 0 : 9; const br = brezdomni().length, n = G.stavbe.filter(s => s.b === b).length;
+  if (KLJUCNE[b]) return pogojKljuca(b) ? 0 : 9; const sir = potrebaSirjenja(b); if (sir !== null) return sir; const br = brezdomni().length, n = G.stavbe.filter(s => s.b === b).length;
   return { opekarna:5, kino:3.4, bolnisnica: 3 + G.otroci.length * .15, bencinska:5, blok: br ? 2 + br / 2 : 1.6, restavracija:2.8, park:3.2, stadion:2.6, nakupovalni: n ? 1.8 : 7, neboticnik: 3 - n * .6 + br / 4, soncna:3, letalisce:3.6, ekostolp: 3 + br / 4, robotika:4, kupola:3 }[b] || 0;
 }
 function novaDoba(e) {
-  G.era = e; G.eraOd = G.t; kronika(VAZNO_E[e], 'doba'); novica(['','Elektrika je v mestu!','Izdelujemo svoje avtomobile!','Imamo univerzo!','Prihodnost se je začela pri nas!','Letimo v vesolje!'][e], 3);
+  G.era = e; G.eraOd = G.t; kronika(VAZNO_E[e], 'doba'); novica(['','Elektrika je v mestu!','Izdelujemo svoje avtomobile!','Imamo univerzo!','Prihodnost se je začela pri nas!','Letimo v vesolje!','Imamo dvigalo do zvezd!','Zvezdna vrata so odprta!'][e], 3);
   for (const p of G.ljudje) p.vo = Math.min(100, p.vo + 25); if (!G.praznik) { const z = zacetekDneva() + 1440 + 1080; G.praznik = { od: z, do: z + 290, ime: 'Praznik nove dobe' }; }
 }
 const FASADA_T = ['', 'novo opečno pročelje', 'gladko svetlo pročelje', 'stekleno pročelje', 'zeleno pročelje s sončnimi celicami', 'pročelje iz pametnega stekla'];
@@ -147,7 +147,8 @@ function kupiAvte() {
 }
 const najUlica = y => { const U = ulice(); return U.reduce((b, u, i) => Math.abs(u - y) < Math.abs(U[b] - y) ? i : b, 0); };
 // Avenije med ulicama: srednja se konča pri postaji, na jug vodita samo stranski
-const avenije = (a, b, avto) => Math.min(a, b) < 4 && Math.max(a, b) > 3 || avto && Math.min(a, b) < 2 && Math.max(a, b) > 1 ? [AVENIJE[0], AVENIJE[2]] : AVENIJE; // čez trg z vodnjakom se ne vozi
+const cez = (a, b, m) => Math.min(a, b) <= m && Math.max(a, b) > m; // srednja avenija se konča pri progi in pri reki
+const avenije = (a, b, avto) => cez(a, b, 3) || cez(a, b, 6) || avto && cez(a, b, 1) ? [AVENIJE[0], AVENIJE[2]] : AVENIJE; // čez trg z vodnjakom se ne vozi
 const najAvenija = (x1, x2, a, b, avto) => avenije(a, b, avto).reduce((m, v) => Math.abs(x1 - v) + Math.abs(x2 - v) < Math.abs(x1 - m) + Math.abs(x2 - m) ? v : m);
 function potAvta(p, x, y) { // tretji element 1 pomeni, da se pelje; vozi se po desni, na koncu parkira ob pločniku
   const a = p.avto, U = ULICE, s1 = najUlica(a.y), s2 = najUlica(y - 20), tx = x < 345 ? 335 + (p.id * 37) % 150 : x > 2270 ? 2280 - (p.id * 37) % 150 : x + ((p.id * 29) % 40) - 20, out = Math.hypot(a.x - p.x, a.y - p.y) > 14 ? pot(p, a.x, a.y) : [], sg = v => v < 0 ? -1 : 1; let d;
@@ -170,11 +171,6 @@ function izum(ime) {
   const p = G.ljudje.filter(p => !p.odhaja).sort((a, b) => (b.delo === 'raziskovalec') * 6 + (b.sanje === 'svetilke') * 2 + b.T.a + b.ves / 12 + Math.random() * 9 - (a.delo === 'raziskovalec') * 6 - (a.sanje === 'svetilke') * 2 - a.T.a - a.ves / 12 - Math.random() * 9)[0]; if (!p) return;
   G.izumi.push(i); p.vo = 100; p.den += 20; G.denar += 30; kronika(`${p.ime} ${p.priimek} je ${G2(p,'izumil','izumila')} ${i}.`, 'izum'); novica(`${p.ime} je ${G2(p,'izumil','izumila')} ${i}!`, 1, [p.id]); zapomni(p, `${G2(p,'Izumil','Izumila')} sem ${i}!`);
 }
-const CILJI = [['na Luno','Na Luni stoji prvi šotor. Kraj so poimenovali Nova Suha Grapa.'],['na Mars','Na Marsu so odprli saloon. Prva runda je bila zastonj.'],['na Jupitrovo luno Evropo','Pod ledom Jupitrove lune Evrope so našli slano morje.'],['na Titan','S Titana so poslali razglednico. Oranžna je.'],['v pas asteroidov','V pasu asteroidov so našli zlato. Matija je vedno vedel, da obstaja.']];
-function raketa() {
-  if (!imaStavbo('vesolje')) return; G.raketa = { od: G.t }; const n = G.odprav = (G.odprav || 0) + 1, as = G.ljudje.filter(p => p.delo === 'astronavt'), p = as.length ? nak(as) : null, c = CILJI[n - 1], kam = c ? c[0] : `k zvezdi številka ${n - CILJI.length}`;
-  kronika(`Raketa je poletela ${kam}.${p ? ` Na krovu je ${p.ime} ${p.priimek}.` : ''}`, 'vazno'); novica(`Naša raketa je poletela ${kam}!`, 2); if (c) G.dogodki.push({ t: G.t + 600, k: 'odprava' + (n - 1) }); else if (verj(.5)) G.dogodki.push({ t: G.t + 600, k: 'odkritje' });
-}
 const ODKRITJA = ['planet z dvema zahodoma sonca','planet, kjer dežuje čaj','oblak, ki poje v duru','gozd modrih kaktusov','zapuščen, a zelo čist saloon','jezero, ki odseva jutrišnji dan','bitja, ki se smejijo našim šalam'];
 
 // Enkrat na dan
@@ -183,10 +179,10 @@ function zivljenjeDobe() {
   G.obnove = G.obnove || []; const k = G.stavbe.filter(s => PRENOVA.has(s.b) && s.niv > 0 && s.p >= 1 && (s.mod || 0) < e && !G.obnove.includes(s.id)); for (let i = 0; i < 2 + e && k.length; i++) G.obnove.push(k.splice(Math.floor(Math.random() * k.length), 1)[0].id);
   if (verj(.16 + (imaStavbo('institut') ? .12 : 0))) izum();
   if (e > 1 && dan() % 9 === 4) G.dogodki.push({ t: zacetekDneva() + 15 * 60, k: 'dirka' });
-  if (imaStavbo('vesolje') && dan() % 3 === 0) G.dogodki.push({ t: zacetekDneva() + 12.5 * 60, k: 'raketa' });
+  rastKolonij(); if (imaStavbo('vesolje') && dan() % 3 === 0) naseljenci(); if (imaStavbo('vesolje') && dan() % 3 === 0) G.dogodki.push({ t: zacetekDneva() + 12.5 * 60, k: 'raketa' });
 }
 function dogodekDobe(k) {
-  if (k === 'raketa') return raketa(); if (k.startsWith('odprava')) { const c = CILJI[+k.slice(7)]; if (c) { kronika(c[1], 'vazno'); novica(c[1], 2); } return; }
+  if (k === 'raketa') return raketa(); if (k.startsWith('odprava')) return;
   if (k === 'odkritje') { const o = nak(ODKRITJA); kronika(`Raketa je odkrila nekaj novega: ${o}.`, 'vazno'); return novica(`V vesolju so odkrili ${o}!`, 1); }
   if (k === 'dirka') { const v = G.ljudje.filter(p => p.avto); if (v.length < 4) return; const p = v.sort((a, b) => b.T.p + Math.random() * 8 - a.T.p - Math.random() * 8)[0]; G.dirka = { od: G.t }; kronika(`Avtomobilska dirka po Glavni ulici! ${G2(p,'Zmagal','Zmagala')} je ${p.ime} ${p.priimek}.`, 'vazno'); novica(`${p.ime} je ${G2(p,'dobil','dobila')} dirko!`, 1, [p.id]); p.vo = 100; p.den += 30; }
 }
@@ -196,7 +192,7 @@ const IZLETI = [['kino','V kinu igra nov film. Danes grem.'],['restavracija','Da
 // Ko zmanjka vnaprej napisanih prišlekov, igra sestavi nove, da mesto nikoli ne izumre
 const PRIIMKI = ['Arh','Bregar','Cvetko','Debeljak','Erjavec','Ferjan','Gorenc','Humar','Ilovar','Jug','Kavčič','Lesjak','Mihelič','Nagode','Oman','Petek','Ravnikar','Sever','Tavčar','Udovič','Verbič','Zalar','Železnikar','Šuštar','Čuk','Kranjec','Lampret','Rupnik','Sitar','Vovk'];
 const OPISI = [['nemiren duh, ki ima vedno zavihane rokave','nemirna duša, ki ima vedno zavihane rokave'],['veseljak, ki si zapomni vsak rojstni dan','veseljakinja, ki si zapomni vsak rojstni dan'],['tih opazovalec z ostrim svinčnikom','tiha opazovalka z ostrim svinčnikom'],['zbiralec starih zemljevidov in novih prijateljev','zbirateljica starih zemljevidov in novih prijateljev'],['praktik, ki popravi vse razen lastne ure','praktična glava, ki popravi vse razen lastne ure'],['sanjač s preveč idejami za en dan','sanjačica s preveč idejami za en dan'],['zgodnja ptica, ki si pri delu žvižga','zgodnja ptica, ki si pri delu prepeva'],['trmast poštenjak, ki ne mara bližnjic','trmasta poštenjakinja, ki ne mara bližnjic']];
-function sestaviPrisleka() {
-  const tu = new Set(tukaj().map(p => p.ime)), spol = verj(.5) ? 'f' : 'm', im = [...(spol === 'f' ? IMENA_F : IMENA_M), ...[...LJUDJE, ...NOVI].filter(z => z[2] === spol).map(z => [z[0], z[8]])].filter(i => !tu.has(i[0])); if (!im.length) return null;
+function sestaviPrisleka(zelen) {
+  const tu = new Set(tukaj().map(p => p.ime)), spol = zelen || (verj(.5) ? 'f' : 'm'), im = [...(spol === 'f' ? IMENA_F : IMENA_M), ...[...LJUDJE, ...NOVI].filter(z => z[2] === spol).map(z => [z[0], z[8]])].filter(i => !tu.has(i[0])); if (!im.length) return null;
   const i = nak(im), r = () => Math.round(med(3, 8.4)); return [i[0], nak(PRIIMKI), spol, Math.round(med(22, 44)), nak(PROSTI), nak(['ljubezen','hisa','bogastvo','sloves','ranc','gledalisce','sola']), '' + r() + r() + r() + r() + r() + r(), nak(OPISI)[spol === 'f' ? 1 : 0], i[1] || ''];
 }

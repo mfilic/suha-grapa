@@ -66,15 +66,15 @@ function ozivi(s) {
   const tu = [...G.ljudje, ...G.otroci], N = G.vsi.length;
   G.vsi = G.vsi.map((p, i) => { const n = novClovek(p.z || LJUDJE[i], i), q = Object.assign({}, n, p); for (const k of ['ime','priimek','spol','leta','sanje','opis','skl','T','vzklik']) q[k] = n[k];
     q.odn = Array(N).fill(0); if (p.o) tu.forEach((id, k) => { q.odn[id] = p.o[k] || 0; }); else (p.odn || []).forEach((v, k) => { q.odn[k] = v; }); delete q.o;
-    if (p.s1) for (const id of p.s1.split(',')) if (id && !q.sr[id]) q.sr[id] = 1; delete q.s1; q.govor = 0; q.akt = null; q.pot = []; q.vozi = 0; if (q.par != null && q.parT == null) q.parT = 0; return q; });
+    if (p.s1) for (const id of p.s1.split(',')) if (id && !q.sr[id]) q.sr[id] = 1; if (p.s0 != null) { const s0 = new Set(p.s0.split(',').map(Number)); for (const id of tu) if (q.odn[id] && !q.sr[id] && !s0.has(id)) q.sr[id] = 1; } delete q.s1; delete q.s0; q.govor = 0; q.akt = null; q.pot = []; q.vozi = 0; if (q.par != null && q.parT == null) q.parT = 0; return q; });
   G.ljudje = G.ljudje.map(i => G.vsi[i]); G.otroci = G.otroci.map(i => G.vsi[i]); uskladiImena();
 }
 
 // ---------- zemljevid ----------
-function prostiLot(b = 'hisa') { return (b === 'hisa' ? HISE_LOTI : STAVBE[b].loti || []).find(([r, c]) => !G.stavbe.some(s => s.lot && s.lot[0] === r && s.lot[1] === c)); }
+function prostiLot(b = 'hisa') { return (b === 'hisa' ? HISE_LOTI : STAVBE[b].loti || []).find(([r, c]) => vrstaOdprta(r) && !G.stavbe.some(s => s.lot && s.lot[0] === r && s.lot[1] === c)); }
 function dodajStavbo(b, niv, avtor) {
   const D = STAVBE[b]; let lot = null, x, y;
-  if (D.tocka) [x, y] = D.tocka; else { lot = D.lot || prostiLot(b); if (!lot) return null; x = D.sir === 2 ? (lotX(lot[1]) + lotX(lot[1] + 1)) / 2 : lotX(lot[1]); y = VRSTE[lot[0]]; }
+  if (D.tocka) [x, y] = D.tocka; else if (D.tocke) { const t = D.tocke.find(t => t[1] < visinaSveta() && !G.stavbe.some(s => s.b === b && s.x === t[0] && s.y === t[1])); if (!t) return null; [x, y] = t; } else { lot = D.lot || prostiLot(b); if (!lot) return null; x = D.sir === 2 ? (lotX(lot[1]) + lotX(lot[1] + 1)) / 2 : lotX(lot[1]); y = VRSTE[lot[0]]; }
   const s = { id: G.naslS++, b, niv, p: niv ? 1 : 0, x, y, lot, avtor, dan: niv ? 0 : null, ure: {}, mod: PRENOVA.has(b) ? E() : 0 };
   G.stavbe.push(s); return s;
 }
@@ -193,6 +193,7 @@ function koncaj(s) {
   s.ure = {};
   if (STAN[s.b]) vseli(s, i); if (s.b !== 'hisa') zaposli(s);
   if (s.niv === 1 && KLJUCNE[s.b] === E() + 1) novaDoba(KLJUCNE[s.b]);
+  if (s.niv === 1 && s.b === 'most') odpriCetrt(2); if (s.niv === 1 && s.b === 'metro') odpriCetrt(3);
   const d = doba(); if (d !== G.doba) { if (G.doba) kronika(`Suha Grapa ni več samo ${G.doba.toLowerCase()}. Zdaj je ${d.toLowerCase()}!`, 'vazno'); G.doba = d; }
 }
 function vseli(s, i) {
@@ -220,7 +221,7 @@ function poroka(a, b) {
 
 // ---------- odločanje ----------
 const RAZLOG_DELA = {
-  drvar: 'Les potrebujemo za gradnjo, zato grem sekat.', rudar: 'Temelji potrebujejo kamen. Grem kopat.', kmet: 'Petdeset ust je treba nahraniti. Grem na polje.',
+  drvar: 'Les potrebujemo za gradnjo, zato grem sekat.', rudar: 'Temelji potrebujejo kamen. Grem kopat.', kmet: 'Toliko ust je treba nahraniti. Grem na polje.',
   kravar: 'Čreda ne bo pazila sama nase.', lovec: 'Grem pogledat pasti za hribom.', gradbenik: 'Ravnam deske in pripravljam orodje.',
 };
 function danesDelam(p) {
@@ -240,10 +241,10 @@ function odloci(p) {
   const u = uraDneva(), izb = [], T = p.T, a = (w, k, f) => { if (w > 0) izb.push([w + med(-6, 6), k, f]); };
   const g = (m, f) => G2(p, m, f), obl = p.obljuba && p.obljuba.do > G.t ? p.obljuba : (p.obljuba = null), noc = u >= 21.6 || u < 5;
   const dez = G.vreme === 'dez' ? 1 : 0;
-  if (p.odhaja && u > 7.4 && u < 20 && G.vreme !== 'vihar') return nastavi(p, 'odhod', CESTA[0], CESTA[1], 3, `Zbogom, Suha Grapa. Odhajam ${p.odhaja.kam}.`);
+  if (p.odhaja && u > 7.4 && u < 20 && G.vreme !== 'vihar') return nastavi(p, 'odhod', ...(p.odhaja.t || CESTA), 3, `Zbogom, Suha Grapa. Odhajam ${p.odhaja.kam}.`);
   if (G.vreme === 'vihar') { const d = domTocka(p); return nastavi(p, 'skrij', d.x, d.y, 40, 'Pesek mi leti v oči. Pod streho!', { notri: 1 }); }
   if (G.pozar && !(p.akt && p.akt.k === 'spi' && verj(.25))) { const s = G.stavbe.find(s => s.id === G.pozar.s); const q = okoli(s, 80); return nastavi(p, 'gasi', q.x, q.y, 25, 'Gori! Vsi po vodo!'); }
-  if (G.zbor && u > 6 && u < 22) { const i = p.id, kot = i / 50 * Math.PI * 2, r = 88 + (i % 3) * 26; return nastavi(p, 'zbor', TRG.x + Math.cos(kot) * r * 1.25, TRG.y + 42 + Math.sin(kot) * r * .52, 60, 'Zbor je. Grem poslušat, potem glasujem po svoje.'); }
+  if (G.zbor && u > 6 && u < 22) { const i = p.id, kr = Math.floor(i / 50), kot = (i / 50 + kr * .37) * Math.PI * 2, r = 88 + (i % 3) * 26 + kr % 5 * 19; return nastavi(p, 'zbor', TRG.x + Math.cos(kot) * r * 1.25, TRG.y + 42 + Math.sin(kot) * r * .52, 60, 'Zbor je. Grem poslušat, potem glasujem po svoje.'); }
   a(noc ? 62 + (100 - p.en) * .4 : p.en < 16 ? 75 : 0, 'spi');
   a(p.si < 30 ? 58 + (30 - p.si) : p.si < 60 && [7, 12, 18].includes(u | 0) ? 44 : 0, 'je');
   const delovni = u >= 6.2 && u < 17.6;
@@ -332,7 +333,7 @@ function krajIme(p) {
   let n = null, d = 130; for (const s of G.stavbe) { const q = Math.hypot(s.x - p.x, s.y + 20 - p.y); if (q < d && STAVBE[s.b].slog !== 'nic') { d = q; n = s; } }
   if (Math.hypot(p.x - TRG.x, p.y - TRG.y - 30) < 110) return 'pri vodnjaku';
   if (n) return n.niv ? ({ saloon:'pred saloonom', hisa:'pred hišo', trgovina:'pred trgovino', hlev: n.mod > 1 ? 'pred garažo' : 'pred hlevom', kovacija: n.mod > 1 ? 'pred avtoservisom' : 'pred kovačijo' })[n.b] || STAVBE[n.b].v : 'na gradbišču';
-  if (p.y > 1780) return 'v Južni četrti';
+  if (p.y > 4030) return 'v Zvezdni četrti'; if (p.y > 3110) return 'v Zarečju'; if (p.y > 2870) return 'ob reki'; if (p.y > 1780) return 'v Južni četrti';
   if (p.x < 390) return p.y < 1100 ? 'v gozdu' : 'na polju'; if (p.x > 2215) return p.y < 620 ? 'pod hribom' : p.y < 1050 ? (E() > 1 ? 'med prikolicami' : 'med šotori') : 'na pašniku';
   return 'na ulici';
 }
@@ -355,7 +356,7 @@ function nacrtDneva() {
   const z = zacetekDneva(), d = dan(); G.dogodki = [];
   G.stat = G.stat || []; G.stat.push([d - 1, Math.max(0, razvoj()), G.ljudje.length + G.otroci.length, G.stPog]); if (G.stat.length > 400) G.stat.shift();
   const dod = (u, k) => G.dogodki.push({ t: z + u * 60, k });
-  if (verj(.16)) dod(med(8, 16), 'dez'); else if (verj(.09) && d > 2) dod(med(9, 16), 'vihar');
+  if (verj(.16)) dod(med(8, 16), 'dez'); else if (verj(.09) && d > 2 && !imaStavbo('vremenski')) dod(med(9, 16), 'vihar');
   if (d > 3 && verj(E() > 1 ? .04 : .09)) dod(med(10, 21), 'pozar');
   if (d > 4 && G.denar > 60 && verj(E() > 1 ? .04 : .11)) dod(med(18, 21), 'rop');
   if (d % 7 === 6 && !G.praznik) G.praznik = { od: z + 1080, do: z + 1350, ime: 'Sobotna veselica' };
@@ -371,7 +372,7 @@ function nacrtDneva() {
   if (G.hrana > 320) { G.denar += (G.hrana - 260) * .4; G.hrana = 260; }
 }
 function dogodek(k) {
-  if (k === 'prihod') return pride(); if (/^(raketa|odprava|odkritje|dirka)/.test(k)) return dogodekDobe(k);
+  if (k === 'prihod') return E() > 1 && G.ljudje.length < najvecOdraslih() - 1 && verj(.32) ? prideDruzina() : pride(); if (/^(raketa|odprava|odkritje|dirka)/.test(k)) return dogodekDobe(k);
   if (k === 'dez') { G.vreme = 'dez'; G.vremeDo = G.t + med(120, 260); kronika('Dež! Polja so ozelenela.', ''); G.hrana += 15; }
   if (k === 'vihar') { G.vreme = 'vihar'; G.vremeDo = G.t + med(50, 100); kronika('Peščeni vihar je zajel mesto. Vsi so zbežali pod streho.', 'slabo'); novica('Vihar je odnesel tri klobuke in eno kokoš.', 0); for (const p of G.ljudje) if (!p.govor && p.akt && p.akt.k !== 'spi') p.akt = null; }
   if (k === 'pozar') { const s = nak(G.stavbe.filter(s => s.niv > 0 && s.p >= 1 && !['nic','spomenik','stolp'].includes(STAVBE[s.b].slog))); if (!s) return; G.pozar = { s: s.id, moc: 45, od: G.t }; G.bilPozar = G.t; for (const p of G.ljudje) if (!p.govor) p.akt = null; kronika(`Gori ${STAVBE[s.b].ime}! Ljudje tečejo z vedri.`, 'slabo'); }
@@ -418,7 +419,7 @@ function korak(dt) {
   if (G.zbor) korakZbora(dt);
   if (G.pozar) {
     const s = G.stavbe.find(s => s.id === G.pozar.s), n = G.ljudje.filter(p => p.akt && p.akt.k === 'gasi' && !p.pot.length).length;
-    G.pozar.moc += dt * (.55 - n * .075 * (imaStavbo('stolp') ? 1.7 : 1));
+    G.pozar.moc += dt * (.55 - n * .075 * (imaStavbo('stolp') ? 1.7 : 1) * (imaStavbo('gasilci') ? 1.8 : 1));
     if (G.pozar.moc <= 0) { kronika(`Ogenj je pogašen! ${vel(STAVBE[s.b].ime)} še stoji.`, 'vazno'); novica('Skupaj smo pogasili ogenj!', 2, [], s); for (const p of G.ljudje) if (p.akt && p.akt.k === 'gasi') { p.akt = null; p.vo += 8; } G.pozar = null; }
     else if (G.pozar.moc > 100) { s.p = .45; s.niv--; s.ure = {}; if (s.niv < 1 && s.b === 'hisa') s.niv = 0; kronika(`Ogenj je požrl streho: ${STAVBE[s.b].ime}. Treba bo popraviti.`, 'slabo'); novica(`Pogorelo je. ${vel(STAVBE[s.b].ime)} potrebuje novo streho.`, -2, [], s); if (s.niv < 0) s.niv = 0; G.pozar = null; }
   }
@@ -498,11 +499,12 @@ function porocilo(o, sekund) {
     dogodki: sl.slice(0, 5).map(k => `${Math.floor(k.t / 1440) + 1}. dan: ${k.b}`), gradijo: G.stavbe.filter(s => s.p < 1).map(s => STAVBE[s.b].ime) };
 }
 // Hitro dohitevanje, ko igre nekaj časa ni bilo odprte
-function dohiti(min) { const o = [window.obPogovoru, window.obVrstici, window.obKoncu, window.obZboru]; window.obPogovoru = window.obVrstici = window.obKoncu = window.obZboru = null; for (let i = 0; i < min; i++) korak(1); [window.obPogovoru, window.obVrstici, window.obKoncu, window.obZboru] = o; }
+function dohiti(min, k = 1) { const o = [window.obPogovoru, window.obVrstici, window.obKoncu, window.obZboru]; window.obPogovoru = window.obVrstici = window.obKoncu = window.obZboru = null; for (let i = 0; i < min; i += k) korak(k); [window.obPogovoru, window.obVrstici, window.obKoncu, window.obZboru] = o; }
 
 // Strnjen zapis: odnosi samo med tistimi, ki so zdaj tu; za odseljene ostane le osnova
 function strniOsebo(p, tu) {
   if (p.odsel) { const o = {}; for (const k of ['id','z','par','parT','starsi','otrok','roj','odrT','prihod','odsel','kam','iz','delo']) if (p[k] != null && p[k] !== false) o[k] = p[k]; o.spomin = p.spomin.slice(0, 2); return o; }
-  const { opis, T, pot, akt, caka, napaka, govori, odn, sr, vozi, dx, dy, hodi, cx, govor, ime, priimek, vzklik, skl, leta, spol, ...q } = p; q.o = tu.map(id => Math.round(odn[id] || 0)); q.sr = {}; const s1 = [];
-  for (const i in sr) if (tu.includes(+i)) { if (G.t - sr[i] < 2880 && sr[i] > 1) q.sr[i] = Math.round(sr[i]); else s1.push(i); } q.s1 = s1.join(','); for (const k of ['x','y','en','si','dr','vo','den','ves','faza','mir']) q[k] = Math.round(q[k] * 10) / 10; return q;
+  const { opis, T, pot, akt, caka, napaka, govori, odn, sr, vozi, dx, dy, hodi, cx, govor, ime, priimek, vzklik, skl, leta, spol, ...q } = p; q.o = tu.map(id => Math.round(odn[id] || 0)); q.sr = {}; const s1 = []; // s1: znanci brez vtisa, s0: vtis brez srečanja, vsi drugi z vtisom so znanci
+  for (const i in sr) if (tu.includes(+i)) { if (G.t - sr[i] < 2880 && sr[i] > 1) q.sr[i] = Math.round(sr[i]); else if (!Math.round(odn[i])) s1.push(i); } q.s1 = s1.join(','); q.s0 = tu.filter(i => Math.round(odn[i]) && !sr[i]).join(',');
+  q.zad = {}; for (const i in p.zad) if (tu.includes(+i) && (tu.length < 90 || G.t - (sr[i] || 0) < 5760)) q.zad[i] = p.zad[i]; if (tu.length > 110) q.spomin = p.spomin.slice(0, 9); for (const k of ['x','y','en','si','dr','vo','den','ves','faza','mir']) q[k] = Math.round(q[k] * 10) / 10; return q;
 }

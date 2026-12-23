@@ -63,7 +63,7 @@ const STAVBE = {
 const B_ID = Object.keys(STAVBE);
 // "o pekarni" ipd.: mestnik brez predloga
 const oStavbi = b => 'o ' + STAVBE[b].v.replace(/^\S+ /, '');
-const jeKoncan = b => ({ m:'je končan', f:'je končana', n:'je končano', p:'so končane' })[STAVBE[b].g];
+const jeKoncan = b => ({ m:'je končan', f:'je končana', n:'je končano', p:'so končane', np:'so končana' })[STAVBE[b].g];
 const vel = s => s ? s[0].toUpperCase() + s.slice(1) : '';
 
 // Poklici: [moški, ženska]. zaloga = surovina, ki jo delo prinaša, na uro

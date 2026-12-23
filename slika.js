@@ -151,22 +151,22 @@ const STALNO = [], JUG = [];
   for (let i = 0; i < 8; i++) d(['skala','grm','kaktus'][i % 3], 2240 + r() * 320, 340 + r() * 90, .8 + r() * .7);
   for (let x = 2244; x < 2580; x += 58) { d('ograja', x, 1122); d('ograja', x, 1562); } for (let x = 90; x < 380; x += 58) d('ograja', x, 1204);
   d('vodnjak', TRG.x, TRG.y + 18, 1.1); d('ogenj', 1384, 1212); d('ogenj', 2390, 742); d('voz', 1130, 1206, 1); d('voz', 2524, 886, .95); d('konj', 1040, 926); d('konj2', 900, 930); d('konj3', 1530, 930); d('konj', 1700, 1500, .95); }
-{ const r = seme(41); for (let i = 0; i < 34; i++) JUG.push({ n: ['kaktus','grm','skala','grm'][i % 4], x: i % 2 ? 24 + r() * 60 : 2540 + r() * 50, y: 1790 + i * 32, s: .7 + r() * .5 }); }
+{ const r = seme(41); for (let i = 0; i < 98; i++) if (Math.abs(1790 + i * 32 - 3025) > 100) JUG.push({ n: ['kaktus','grm','skala','grm'][i % 4], x: i % 2 ? 24 + r() * 60 : 2540 + r() * 50, y: 1790 + i * 32, s: .7 + r() * .5 }); }
 const KRAVE = Array.from({ length: 11 }, (_, i) => ({ x: 2270 + (i * 71) % 270, y: 1160 + (i * 97) % 370, c: 0, sm: i % 2 ? 1 : -1, b: ['#f3ead8','#a8553a','#6d4038','#d9b98a'][i % 4] }));
 function krava(c, k) { c.save(); c.translate(k.x, k.y); c.scale(k.sm, 1); c.globalAlpha = .22; krog(c, '#5a2a18', 2, 1, 19, 4); c.globalAlpha = 1; const t = temno(k.b, .35), n = k.hodi ? Math.sin(k.x * .5) * 3 : 0; for (const [x, s] of [[-12, 1], [-8, -1], [8, 1], [12, -1]]) crta(c, s > 0 ? k.b : t, 3.4, x, -9, x + n * s, 0); prav(c, k.b, -16, -22, 31, 14); krog(c, k.b, -14, -15, 5, 7); krog(c, t, -4, -17, 6, 4.5); const g = k.pase ? 9 : 0; krog(c, k.b, 20, -21 + g, 6, 5); krog(c, '#e8b0a0', 24.5, -19.5 + g, 2.6); crta(c, '#fff4d8', 1.8, 17, -25 + g, 14, -29 + g); crta(c, '#fff4d8', 1.8, 21, -26 + g, 24, -30 + g); crta(c, t, 1.6, -17, -20, -20, -8); c.restore(); }
 
 let tla = null, tiri = null, podlaga = '#dc9b52';
 function narediTla() {
-  const e = E(); tlaE = e; const y0 = SV.obzorje - 14, H = visinaSveta(), h = H - y0, cv = platno(SV.w, h), c = cv.getContext('2d'), r = seme(5); c.translate(0, -y0);
-  const z = ['#e9b26a','#e6b670','#dcb873','#cfbf7c','#c2c784','#bccb8c'][e], g = c.createLinearGradient(0, y0, 0, H); g.addColorStop(0, mix('#f0c387', z, .4)); g.addColorStop(.3, z); g.addColorStop(1, mix('#dc9b52', z, e ? .55 : 0)); c.fillStyle = g; c.fillRect(0, y0, SV.w, h); podlaga = mix('#dc9b52', z, e ? .55 : 0);
-  for (let i = 0; i < 90 + (e ? 50 : 0); i++) { c.globalAlpha = .1; krog(c, i % 2 ? (e > 2 ? '#7fae5a' : '#c4713a') : '#ffe2a8', r() * SV.w, y0 + r() * h, 50 + r() * 170, 14 + r() * 44); }
+  const e = E(); tlaE = tlaKljuc(); const y0 = SV.obzorje - 14, H = visinaSveta(), h = H - y0, k = Math.min(1, Math.sqrt(1.15e7 / (SV.w * h))), cv = platno(SV.w * k, h * k), c = cv.getContext('2d'), r = seme(5); c.scale(k, k); c.translate(0, -y0);
+  const z = ['#e9b26a','#e6b670','#dcb873','#cfbf7c','#c2c784','#bccb8c','#b6c894','#b4c89c'][e], g = c.createLinearGradient(0, y0, 0, H); g.addColorStop(0, mix('#f0c387', z, .4)); g.addColorStop(.3, z); g.addColorStop(1, mix('#dc9b52', z, e ? .55 : 0)); c.fillStyle = g; c.fillRect(0, y0, SV.w, h); podlaga = mix('#dc9b52', z, e ? .55 : 0);
+  for (let i = 0; i < 90 + (e ? 50 : 0) + (H > 3200 ? 60 : 0); i++) { c.globalAlpha = .1; krog(c, i % 2 ? (e > 2 ? '#7fae5a' : '#c4713a') : '#ffe2a8', r() * SV.w, y0 + r() * h, 50 + r() * 170, 14 + r() * 44); }
   c.globalAlpha = .5; krog(c, e > 1 ? '#8fa85a' : '#a8905a', 190, 690, 240, 370); c.globalAlpha = .55; krog(c, '#b8a95c', 2420, 1330, 230, 290); c.globalAlpha = .35; krog(c, '#93a552', 2430, 1360, 170, 210); c.globalAlpha = 1;
   tlaDobe(c, r, e);
   if (e > 2 && G.stavbe.some(s => s.b === 'letalisce')) { prav(c, '#5b5964', 560, 2806, 1480, 46); for (let x = 600; x < 2000; x += 60) prav(c, '#f4efe4', x, 2827, 34, 4); prav(c, '#5b5964', 1280, 2700, 40, 110); }
   // polja
   for (const [x, y, w, k] of [[64, 1216, 306, 5], [64, 1400, 306, 5]]) { c.fillStyle = '#8c5230'; c.beginPath(); c.roundRect(x, y, w, k * 31, 8); c.fill(); for (let i = 0; i < k; i++) { prav(c, '#6d3c24', x + 6, y + 21 + i * 30, w - 12, 5); for (let q = x + 14; q < x + w - 8; q += 13) { const zz = y + 20 + i * 30; crta(c, y > 1300 ? '#e0b83f' : '#5f9a4a', 2.6, q, zz, q - 3, zz - 11); crta(c, y > 1300 ? '#f3d76a' : '#8cc05c', 2.2, q, zz, q + 4, zz - 13); } } }
   for (let i = 0; i < (e ? 860 : 620); i++) { const x = r() * SV.w, y = y0 + 20 + r() * (h - 30), ul = ULICE.some(u => Math.abs(u - y) < 40) && x > 300 && x < 2320 || e > 1 && x > 380 && x < 2240; if (i % 3 === 0 && !ul) { c.globalAlpha = .75; const q = e > 1 || x < 390 || x > 2215 ? '#8f9a48' : '#b98d42'; for (const d of [-3, 0, 3]) crta(c, q, 1.3, x + d * .4, y, x + d, y - 6 - r() * 3); } else { c.globalAlpha = .35; krog(c, i % 2 ? '#a85f34' : '#ffeabf', x, y, 1 + r() * 2, 1 + r()); } } c.globalAlpha = 1;
-  tla = { cv, y0 };
+  tla = { cv, y0, k, h };
   const t = platno(SV.w, 44), q = t.getContext('2d'); prav(q, '#b98d62', 0, 8, SV.w, 28); for (let x = 4; x < SV.w; x += 17) prav(q, '#6d4526', x, 6, 8, 32); for (const y of [13, 29]) { prav(q, '#4a3a42', 0, y, SV.w, 3.4); prav(q, '#c9c4c4', 0, y, SV.w, 1.2); } tiri = t;
 }
 
@@ -256,22 +256,22 @@ function plamen(c, x, y, s, t) { for (const [q, k] of [['#e8452a', 1], ['#ff9a2e
 const dim = [];
 function risi(c, cas2, ms) {
   const u = uraDneva(), n = nocnost(u), z = kam.z, sek = cas2 / 1000; omeji();
-  c.setTransform(dpr, 0, 0, dpr, 0, 0); if (tlaE !== E()) { narediTla(); if (tlaE > 0) slicice.clear(); } c.fillStyle = podlaga; c.fillRect(0, 0, vw, vh); c.setTransform(dpr * z, 0, 0, dpr * z, dpr * (vw / 2 - kam.x * z), dpr * (vidna() / 2 - kam.y * z));
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); if (tlaE !== tlaKljuc()) { const p = tlaE; narediTla(); if (p && p[0] !== tlaE[0]) slicice.clear(); } c.fillStyle = podlaga; c.fillRect(0, 0, vw, vh); c.setTransform(dpr * z, 0, 0, dpr * z, dpr * (vw / 2 - kam.x * z), dpr * (vidna() / 2 - kam.y * z));
   const x1 = izX(0) - 90, x2 = izX(vw) + 90, y1 = izY(0) - 40, y2 = izY(vh) + 40;
   if (y1 < 340) risiNebo(c, u, n);
-  { const sx = Math.max(0, x1), sy = Math.max(0, y1 - tla.y0), w = Math.min(SV.w - sx, x2 - x1), h = Math.min(tla.cv.height - sy, y2 - tla.y0 - sy); if (h > 0) c.drawImage(tla.cv, sx, sy, w, h, sx, sy + tla.y0, w, h); }
+  { const sx = Math.max(0, x1), sy = Math.max(0, y1 - tla.y0), w = Math.min(SV.w - sx, x2 - x1), h = Math.min(tla.h - sy, y2 - tla.y0 - sy), k = tla.k; if (h > 0) c.drawImage(tla.cv, sx * k, sy * k, w * k, h * k, sx, sy + tla.y0, w, h); }
   const post = G.stavbe.find(s => s.b === 'postaja'); if (post) { c.globalAlpha = Math.min(1, post.niv ? 1 : post.p * 2); c.drawImage(tiri, 0, TIRI); c.globalAlpha = 1; }
   // zbiranje po globini
   const D = []; for (const q of STALNO) if (q.x > x1 && q.x < x2 && q.y > y1 && q.y - 130 < y2) { if (q.n === 'voz' && q.x > 1000 && q.x < 1300 && G.stavbe.some(s => s.b === 'paviljon')) continue; if (E() > 1 && /^(konj|voz|ogenj)/.test(q.n)) continue; D.push([q.y, 0, q]); }
-  if (E()) for (const q of JUG) if (q.x > x1 && q.x < x2 && q.y > y1 && q.y - 130 < y2) D.push([q.y, 0, q]);
+  if (E()) for (const q of JUG) if (q.y < visinaSveta() && q.x > x1 && q.x < x2 && q.y > y1 && q.y - 130 < y2) D.push([q.y, 0, q]);
   for (const t of sotori()) D.push([t.y, 0, { n: E() > 1 ? 'prikolica' : 'sotor', x: t.x, y: t.y, s: 1 }]);
   for (const s of G.stavbe) if (s.x > x1 - 160 && s.x < x2 + 160) D.push([s.y, 1, s]);
   const sv = G.stavbe.find(s => s.b === 'svetilke'), dr = G.stavbe.find(s => s.b === 'drevored'), LUCI = [];
-  if (sv) { const k = Math.floor((sv.niv ? 1 : sv.p) * 40); let i = 0; for (const y of E() && sv.niv ? [1, 0, 2, 3, 4, 5, 6] : [1, 0, 2, 3]) for (let q = 0; q < 10; q++) if (i++ < (E() && sv.niv ? 70 : k)) { const x = 440 + q * 190, yy = ULICE[y] + 38, m = E() > 1; D.push([yy, 0, { n: m ? 'svetilka2' : 'svetilka', x, y: yy, s: 1 }]); LUCI.push([x + (m ? 13 : 0), yy - (m ? 78 : 62)]); } }
+  if (sv) { const k = Math.floor((sv.niv ? 1 : sv.p) * 40); let i = 0; for (const y of E() && sv.niv ? ulice().map((_, i) => i) : [1, 0, 2, 3]) for (let q = 0; q < 10; q++) if (i++ < (E() && sv.niv ? 999 : k)) { const x = 440 + q * 190, yy = ULICE[y] + 38, m = E() > 1; D.push([yy, 0, { n: m ? 'svetilka2' : 'svetilka', x, y: yy, s: 1 }]); LUCI.push([x + (m ? 13 : 0), yy - (m ? 78 : 62)]); } }
   if (dr) { const k = Math.floor((dr.niv ? 1 : dr.p) * 16); for (let i = 0; i < k; i++) { const x = 520 + i * 104 + (i > 7 ? 30 : 0), yy = ULICE[2] - 30; if (Math.abs(x - 1300) > 60) D.push([yy, 0, { n: 'topol', x, y: yy, s: .62 }]); } }
   for (const k of KRAVE) D.push([k.y, 3, k]);
   for (const p of tukaj()) { if (!p.notri && p.x > x1 && p.x < x2 && p.y > y1 && p.y - 50 < y2) D.push([p.y, p.vozi && p.avto ? 6 : 2, p]); if (p.avto && !p.vozi && p.avto.x > x1 && p.avto.x < x2 && p.avto.y > y1 && p.avto.y - 50 < y2) D.push([p.avto.y, 5, p]); }
-  if (E() > 1) promet(D, sek);
+  if (E() > 1) { promet(D, sek); zivaReka(c, D, sek); }
   if (G.rop) { const t = (G.t - G.rop.od) / 26; for (let i = 0; i < 3; i++) { const x = 250 + t * 2200 - i * (E() > 1 ? 96 : 74); if (x > 200 && x < 2400) D.push([ULICE[1] + 8 + i * 8, 4, { x, y: ULICE[1] + 8 + i * 8, i }]); } }
   D.sort((a, b) => a[0] - b[0]);
   for (const [, t, o] of D) {
@@ -281,7 +281,7 @@ function risi(c, cas2, ms) {
     else if (t === 7) o.f(c, o);
     else if (t === 1) {
       if (izbS === o.id) { c.globalAlpha = .5; krog(c, '#fff4d8', o.x, o.y + 6, STAVBE[o.b].w * .66, 20); c.globalAlpha = 1; }
-      if (o.p < 1) risiGradbisce(c, o); else if (STAVBE[o.b].slog !== 'nic') { const q = slicica(o.b, o.niv, o.id, o.mod); c.drawImage(q.cv, o.x - q.ox, o.y - q.oy, q.w, q.h); if (o.b === 'vesolje') { const t = G.raketa ? (G.t - G.raketa.od) / 14 : -1; if (t < 0 || t > 3) risiRaketo(c, o.x - 30, o.y - 8, 0, sek); } }
+      if (o.p < 1) risiGradbisce(c, o); else if (STAVBE[o.b].slog !== 'nic') { const q = slicica(o.b, o.niv, o.id, o.mod); c.drawImage(q.cv, o.x - q.ox, o.y - q.oy, q.w, q.h); if (ZIVO[o.b]) ZIVO[o.b](c, o, sek); if (o.b === 'vesolje') { const t = G.raketa ? (G.t - G.raketa.od) / 14 : -1; if (t < 0 || t > 3) risiRaketo(c, o.x - 30, o.y - 8, 0, sek); } }
       if (o.b === 'mlin' && o.niv) { const y = o.y - STAVBE.mlin.h * (o.niv === 1 ? .86 : o.niv === 2 ? 1 : 1.12) - 4; for (let i = 0; i < 4; i++) { c.save(); c.translate(o.x - 4, y); c.rotate(sek * .7 + i * Math.PI / 2); prav(c, '#6d4526', -1.6, 0, 3.2, 62); prav(c, '#f4e8c8', 1.6, 14, 13, 46); c.globalAlpha = .5; for (let k = 20; k < 60; k += 9) prav(c, '#8d5c36', 1.6, k, 13, 1.2); c.restore(); } krog(c, '#5a3520', o.x - 4, y, 4.5); }
     } else if (t === 2) { if (o.id === izbran) { c.strokeStyle = '#fff'; c.lineWidth = 2.4; c.beginPath(); c.ellipse(o.x, o.y, 16, 6, 0, 0, 7); c.stroke(); } clovek(c, o, o.otrok ? .43 + .027 * starost(o) : 1); }
     else if (t === 3) krava(c, o);

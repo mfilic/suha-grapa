@@ -11,7 +11,7 @@ function sklon(p, s) {
   const i = p.ime, k = p.skl || (p.spol === 'f' ? 'a' : '');
   if (k === 'a') { const o = i.slice(0, -1); return o + ({ g:'e', d:'i', a:'o', z:'o' })[s]; }
   if (k === 't') return i + ({ g:'ta', d:'tu', a:'ta', z:'tom' })[s];
-  const o = k[0] === '=' ? k.slice(1) : i;
+  const o = k[0] === '=' ? k.slice(1) : i.replace(/o$/, '').replace(/^(Gregor|Viktor)$/, '$1j');
   return o + ({ g:'a', d:'u', a:'a', z:/[cčšžj]$/.test(o) ? 'em' : 'om' })[s];
 }
 const zNekom = p => (/^[cčfhkpsšt]/i.test(p.ime) ? 's ' : 'z ') + sklon(p, 'z');
@@ -326,6 +326,7 @@ function sestavi(a, b) {
       else reci(1, 'mika_pojdi');
     },
     doba() { const m = NOVOSTI[E()] || []; if (!m.length || !E() && razvoj() < 15) return false; const q = nak(m); reci(0, [q[0]]); reci(1, [q[1]], {}, () => { oba(3); a.vo += 2; b.vo += 2; }); glavna = E() ? 'novih časih' : 'prihodnosti'; },
+    cetrt() { if (cetrt() < 2) return false; glavna = 'novi četrti'; reci(0, cetrt() > 2 && verj(.6) ? 'cetrt3' : 'cetrt'); reci(1, 'cetrt_o', {}, () => oba(2)); },
     avto() { if (!E()) return false; glavna = 'avtomobilih'; if (a.avto) { reci(0, 'avto'); reci(1, 'avto_o', {}, () => oba(3)); } else if (E() > 1) { reci(0, 'brezavta'); reci(1, 'brezavta_o', {}, () => oba(2)); } else return false; },
     fasada() { const s = G.stavbe.find(s => s.p < 1 && s.obn != null && s.b !== 'hisa'); if (!s) return false; glavna = 'novih pročeljih'; reci(0, 'fasada', { B: s.b }); reci(1, 'fasada_o', {}, () => oba(2)); },
     spomin() { const s = a.zad[b.id]; if (!s) return false; reci(0, 'spomin', { tema: s }); reci(1, 'spomin_o', {}, () => oba(2)); delete a.zad[b.id]; glavna = s.replace(/^o /, ''); },
@@ -333,7 +334,7 @@ function sestavi(a, b) {
   const ute = {
     ideja: (4 + a.T.a * .55) * (G.stavbe.some(s => s.p < 1 && s.obn == null) ? 1.1 : 2), novica: 3 + a.T.s * .35, zaloga: 5, tretji: 1.6 + a.T.s * .2, gradnja: 2.5 + a.T.d * .2, dosezek: 1.6, sanje: 1 + a.T.a * .2,
     ljubezen: par ? 5 : a.zalj === b.id ? 9 : a.sanje === 'ljubezen' ? 5 : 2.8, prepir: sovr ? 9 : .35, vabilo: 1 + a.T.s * .25, vreme: 1.3, sala: a.T.h * .32,
-    dom: a.dom == null ? 1.8 : 3, delo: 2, lakota: 6, otroci: 3.2, doba: E() && G.t - (G.eraOd || 0) < 9000 ? 5 : 2.6, avto: 1.5, fasada: 1.2, pricakuje: a.pric ? 9 : 0, mika: a.mika ? 13 : 0, uk: .8 + (9 - a.T.a) * .05, spomin: 3,
+    dom: a.dom == null ? 1.8 : 3, delo: 2, lakota: 6, otroci: 3.2, doba: E() && G.t - (G.eraOd || 0) < 9000 ? 5 : 2.6, avto: 1.5, cetrt: 1.6, fasada: 1.2, pricakuje: a.pric ? 9 : 0, mika: a.mika ? 13 : 0, uk: .8 + (9 - a.T.a) * .05, spomin: 3,
   };
   const uporabljene = [], vr = [];
   for (let i = 0; i < 24 && krat > 0; i++) {
